@@ -1,0 +1,191 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+/*
+ * Dell theme in three layers. Components use layers 2 and 3 only.
+ *   1. --dds-*    Dell Design System 2.0 palette (values published by Dell, June 2023)
+ *   2. --color-*  what a colour is for
+ *   3. --button-*, --header-* and so on: one component's choices
+ * src/styles/theme.ts mirrors the few values that three.js needs.
+ */
+:root {
+  --dds-blue-100: #d9f5fd;
+  --dds-blue-200: #94dcf7;
+  --dds-blue-300: #5cc1ee;
+  --dds-blue-400: #31a2e3;
+  --dds-blue-500: #1282d6;
+  --dds-blue-600: #0672cb;
+  --dds-blue-700: #0063b8;
+  --dds-blue-800: #00468b;
+  --dds-blue-900: #002a58;
+  --dds-gray-100: #f5f6f7;
+  --dds-gray-200: #f0f0f0;
+  --dds-gray-300: #e1e1e1;
+  --dds-gray-400: #d2d2d2;
+  --dds-gray-500: #b6b6b6;
+  --dds-gray-600: #7e7e7e;
+  --dds-gray-700: #6e6e6e;
+  --dds-gray-800: #636363;
+  --dds-gray-900: #0e0e0e;
+  --dds-slate-100: #ebf1f6;
+  --dds-slate-200: #c5d4e3;
+  --dds-slate-300: #a4b8cd;
+  --dds-slate-400: #839db4;
+  --dds-slate-500: #40586d;
+  --dds-slate-600: #293b4d;
+  --dds-slate-700: #1d2c3b;
+  --dds-slate-800: #141d28;
+  --dds-slate-900: #0a0e14;
+  --dds-green-100: #e9f5ce;
+  --dds-green-300: #9bc438;
+  --dds-green-400: #7aa809;
+  --dds-green-500: #5d8c00;
+  --dds-green-700: #436f00;
+  --dds-green-900: #193100;
+  --dds-red-100: #ffecee;
+  --dds-red-300: #ff99a1;
+  --dds-red-400: #fe6873;
+  --dds-red-500: #e4424d;
+  --dds-red-700: #bb2a33;
+  --dds-red-900: #590a0f;
+  --dds-orange-100: #ffeed2;
+  --dds-orange-200: #fec97a;
+  --dds-orange-700: #a64600;
+  --dds-orange-900: #4f1a00;
+  --dds-white: #ffffff;
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'Intel One Mono', ui-monospace, monospace;
+
+  --text-display: clamp(2.5rem, 5.6vw, 5rem);
+  --text-title: clamp(1.9rem, 3.5vw, 3.1rem);
+  --text-heading: clamp(1.2rem, 1.7vw, 1.5rem);
+  --text-lead: clamp(1.05rem, 1.35vw, 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-section: clamp(80px, 10vw, 144px);
+  --page-width: 1280px;
+  --page-gutter: clamp(20px, 4vw, 56px);
+
+  --header-height: 72px;
+  --button-height: 48px;
+  --button-radius: var(--radius-control);
+
+  --radius-control: 4px;
+  --radius-surface: 12px;
+  --radius-round: 999px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --time-quick: 160ms;
+  --time-calm: 520ms;
+}
+
+:root,
+[data-theme='dell-light'] {
+  color-scheme: light;
+  --color-page: var(--dds-white);
+  --color-surface: var(--dds-gray-100);
+  --color-surface-tint: var(--dds-slate-100);
+  --color-text: var(--dds-gray-900);
+  --color-text-soft: var(--dds-slate-500);
+  --color-title: var(--dds-blue-900);
+  --color-line: var(--dds-gray-300);
+  --color-line-strong: var(--dds-slate-300);
+  --color-action: var(--dds-blue-600);
+  --color-action-hover: var(--dds-blue-700);
+  --color-action-press: var(--dds-blue-800);
+  --color-on-action: var(--dds-white);
+  --color-focus: var(--dds-blue-600);
+  --color-active-soft: var(--dds-blue-100);
+  --color-fault: var(--dds-red-700);
+  --color-fault-mark: var(--dds-red-500);
+  --color-fault-soft: var(--dds-red-100);
+  --color-good: var(--dds-green-700);
+  --color-good-mark: var(--dds-green-500);
+  --color-good-soft: var(--dds-green-100);
+  --color-planned: var(--dds-orange-700);
+  --color-planned-soft: var(--dds-orange-100);
+  /* One colour per chip, everywhere it appears. */
+  --color-xeon: var(--dds-blue-900);
+  --color-gpu: var(--dds-blue-400);
+  --color-lane-idle: var(--dds-slate-200);
+  --color-bar: var(--dds-blue-600);
+
+  --header-background: rgb(255 255 255 / 88%);
+  --logo-filter: none;
+
+  /* Isometric drawing: paper, four side tones, line tones, then the two chips. */
+  --iso-paper: var(--dds-white);
+  --iso-shade-0: #cfdbe7;
+  --iso-shade-1: #dbe5ee;
+  --iso-shade-2: #e6edf4;
+  --iso-shade-3: #f1f5f9;
+  --iso-line: var(--dds-blue-900);
+  --iso-line-mid: var(--dds-slate-400);
+  --iso-line-low: var(--dds-slate-300);
+  --iso-halo: var(--dds-slate-400);
+  --iso-xeon-top: #234a77;
+  --iso-xeon-side: #001b3a;
+  --iso-xeon-face: #0d3a6b;
+  --iso-xeon-line: #7f9dbd;
+}
+
+/* Night shift: Dell's slate ramp from its dark palette. Blue stays the only accent. */
+[data-theme='dell-dark'] {
+  color-scheme: dark;
+  --color-page: var(--dds-slate-800);
+  --color-surface: #18232f;
+  --color-surface-tint: var(--dds-slate-700);
+  --color-text: var(--dds-slate-100);
+  --color-text-soft: var(--dds-slate-300);
+  --color-title: var(--dds-slate-100);
+  --color-line: var(--dds-slate-600);
+  --color-line-strong: var(--dds-slate-500);
+  --color-action: var(--dds-blue-400);
+  --color-action-hover: var(--dds-blue-300);
+  --color-action-press: var(--dds-blue-200);
+  --color-on-action: var(--dds-slate-900);
+  --color-focus: var(--dds-blue-300);
+  --color-active-soft: var(--dds-blue-900);
+  --color-fault: var(--dds-red-300);
+  --color-fault-mark: var(--dds-red-400);
+  --color-fault-soft: var(--dds-red-900);
+  --color-good: var(--dds-green-300);
+  --color-good-mark: var(--dds-green-400);
+  --color-good-soft: var(--dds-green-900);
+  --color-planned: var(--dds-orange-200);
+  --color-planned-soft: var(--dds-orange-900);
+  --color-xeon: var(--dds-slate-200);
+  --color-gpu: var(--dds-blue-400);
+  --color-lane-idle: var(--dds-slate-600);
+  --color-bar: var(--dds-blue-400);
+
+  --header-background: rgb(20 29 40 / 88%);
+  /* Partner logos switch to their one-colour white form. */
+  --logo-filter: brightness(0) invert(1);
+
+  --iso-paper: #26384a;
+  --iso-shade-0: #131c27;
+  --iso-shade-1: #192531;
+  --iso-shade-2: #1f2e3d;
+  --iso-shade-3: #243547;
+  --iso-line: var(--dds-slate-300);
+  --iso-line-mid: #5d7890;
+  --iso-line-low: #4a6379;
+  --iso-halo: #05080c;
+  --iso-xeon-top: var(--dds-slate-200);
+  --iso-xeon-side: var(--dds-slate-400);
+  --iso-xeon-face: var(--dds-slate-300);
+  --iso-xeon-line: var(--dds-slate-500);
+}
+
+@media (max-width: 720px) {
+  :root { --header-height: 104px; }
+}

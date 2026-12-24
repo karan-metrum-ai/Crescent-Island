@@ -1,0 +1,161 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+import { lazy, useState } from 'react'
+import { Chapters } from '../../components/chapters/Chapters'
+import { CoreMap } from '../../components/core-map/CoreMap'
+import { Lazy3D } from '../../components/ui/Lazy3D'
+import { ChipTag, EvidenceTag, Section } from '../../components/ui/ui'
+import { AGENTS, HIDDEN_SLIDES, LAYERS, LOOP, NETWORK, type NodeId } from '../../content/deck'
+import styles from './How.module.css'
+
+const CrescentIslandScene = lazy(() => import('../../three/crescent-island/CrescentIslandScene'))
+
+export function How() {
+  return (
+    <main>
+      <section className={styles.intro} data-chapter="The loop">
+        <h1>How one server heals a 5G core</h1>
+        <p>A fault goes in. Signals come out. Agents work out the cause and send one fix back.</p>
+        <ol className={styles.loop}>
+          {LOOP.map(({ title, text }) => (
+            <li key={title}>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <Network />
+      <Reasoning />
+      <Agents />
+      <Layers />
+      <CoreBudget />
+      <Section id="beyond" tint title="The same loop fits other networks" lead="Collect, detect, diagnose, act, record and learn. Only the tools change from one domain or vendor to the next.">
+        <ul className={styles.beyond}>
+          <li><strong>Safe to act</strong>Tools that change things are limited by role, and only run when the Operations Manager assigns them.</li>
+          <li><strong>Fits your process</strong>Each incident ends in a ticket, so existing IT service tools keep working.</li>
+          <li><strong>Built on standards</strong>3GPP for the network, TM Forum for operations and MCP for the tools.</li>
+        </ul>
+      </Section>
+      <Chapters />
+    </main>
+  )
+}
+
+function Network() {
+  const [selected, setSelected] = useState<NodeId>('amf')
+  const part = NETWORK[selected]
+  return (
+    <Section id="network" title="A 5G core is a set of familiar services" lead="Open5GS runs each one in its own container, and every site gets a full copy. Select a part to see what it does.">
+      <CoreMap selected={selected} onSelect={setSelected} label="Parts of one 5G site" />
+      <div className={styles.part} aria-live="polite">
+        <h3>{part.name} <span>{part.telecom}</span></h3>
+        <p className={styles.like}>{part.like}</p>
+        <p>{part.does}</p>
+      </div>
+    </Section>
+  )
+}
+
+function Reasoning() {
+  const [open, setOpen] = useState(false)
+  const { throughput } = HIDDEN_SLIDES
+  const peak = throughput[throughput.length - 1].rate
+  return (
+    <Section id="reasoning" tint title="One card answers every agent" lead="Crescent Island is Intel’s GPU D270. It holds the whole language model and serves requests together, so more questions at once means more work done.">
+      <div className={styles.card}>
+        <Lazy3D label="3D model of the Intel GPU D270 card. Drag to turn it." className={styles.cardStage}>
+          <CrescentIslandScene open={open} />
+        </Lazy3D>
+        <div>
+          <dl className={styles.facts}>
+            <div><dt>LPDDR5X memory</dt><dd>160 GB</dd></div>
+            <div><dt>Xe3P cores</dt><dd>32</dd></div>
+            <div><dt>air-cooled PCIe card</dt><dd>350 W</dd></div>
+          </dl>
+          <button type="button" className={styles.look} onClick={() => setOpen(!open)}>{open ? 'Close the card' : 'Look inside'}</button>
+          <p className={styles.note}>Card facts from Intel. The internal layout shown is illustrative.</p>
+        </div>
+      </div>
+      <figure className={styles.chart}>
+        <figcaption>
+          <h3>Tokens per second, by requests served at once</h3>
+          <EvidenceTag is="measured" />
+        </figcaption>
+        <ul>
+          {throughput.map(({ requests, rate }) => (
+            <li key={requests} title={`${requests} at once: ${rate} tokens a second in total, ${(rate / requests).toFixed(1)} each`}>
+              <span>{requests === 1 ? '1 request' : `${requests} requests`}</span>
+              <span className={styles.track}><span style={{ width: `${(rate / peak) * 100}%` }} /></span>
+              <strong>{rate}</strong>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    </Section>
+  )
+}
+
+function Agents() {
+  const [active, setActive] = useState(0)
+  const agent = AGENTS[active]
+  return (
+    <Section id="agents" title="Six agents, each with its own tools" lead="An agent sees only the tools it was given. The ones that change the network run only when the Operations Manager assigns the job.">
+      <div className={styles.agents}>
+        <ul>
+          {AGENTS.map(({ name, role }, i) => (
+            <li key={name}>
+              <button type="button" aria-pressed={i === active} onClick={() => setActive(i)}>
+                <strong>{name}</strong>
+                <span>{role}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.toolbox} aria-live="polite">
+          <h3>{agent.name}</h3>
+          <p>Hands back: {agent.gives.charAt(0).toLowerCase() + agent.gives.slice(1)}.</p>
+          <ul>
+            {agent.tools.map(({ id, fixes }) => (
+              <li key={id}><code>{id}</code>{fixes && <span>Changes the network</span>}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+function Layers() {
+  return (
+    <Section id="layers" tint title="Everything on one PowerEdge R9810" lead="Seven layers share the server. Only the language model runs on the GPU. The rest stays on the processor.">
+      <ol className={styles.layers}>
+        {LAYERS.map(({ name, parts, chip }) => (
+          <li key={name} data-chip={chip}>
+            <strong>{name}</strong>
+            <span>{parts}</span>
+            <ChipTag chip={chip} />
+          </li>
+        ))}
+      </ol>
+      <p className={styles.base}>Ubuntu 24.04, Linux 7.0, Docker Compose. 1 TB of DDR5-8000 memory.</p>
+    </Section>
+  )
+}
+
+/** One square per core, so the squares add up to the processor. */
+function CoreBudget() {
+  return (
+    <Section id="cores" title="Where 192 cores go" lead="Each square is one Xeon 7 core. This is the starting split, set by one configuration value. It will be tuned once the cost of a site is measured.">
+      <EvidenceTag is="design" />
+      <ul className={styles.cores}>
+        {HIDDEN_SLIDES.coreBudget.map(({ cores, use }) => (
+          <li key={use}>
+            <strong>{cores}</strong>
+            <span>{use}</span>
+            <span className={styles.squares} style={{ '--cores': cores } as React.CSSProperties} aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}

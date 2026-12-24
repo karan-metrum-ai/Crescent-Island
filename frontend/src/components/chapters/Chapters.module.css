@@ -1,0 +1,28 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+.rail { position: fixed; top: 50%; right: 14px; z-index: 9; display: grid; transform: translateY(-50%); }
+.rail button { position: relative; display: grid; place-items: center; width: 24px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+.rail button::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--color-line-strong);
+  transition: height var(--time-calm) var(--ease), background var(--time-quick);
+}
+.rail button:hover::before { background: var(--color-action); }
+.rail button[aria-current]::before { height: 20px; background: var(--color-action); }
+.rail span {
+  position: absolute;
+  right: 28px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  background: var(--color-title);
+  color: var(--color-on-action);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--time-quick);
+}
+.rail button:hover span, .rail button:focus-visible span { opacity: 1; }
+@media (max-width: 1100px) { .rail { display: none; } }

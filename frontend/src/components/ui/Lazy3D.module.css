@@ -1,0 +1,4 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+.stage { min-width: 0; cursor: grab; touch-action: pan-y; }
+.stage:active { cursor: grabbing; }
+.note { padding: var(--space-6); color: var(--color-text-soft); }

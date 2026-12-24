@@ -1,0 +1,54 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+.figure { display: grid; justify-items: center; gap: var(--space-5); }
+.figure .theme[data-theme] {
+  width: min(100%, 1080px);
+  --anatomy-paper: var(--iso-paper);
+  --anatomy-face: var(--iso-paper);
+  --anatomy-top: var(--iso-paper);
+  --anatomy-shade-0: var(--iso-shade-0);
+  --anatomy-shade-1: var(--iso-shade-1);
+  --anatomy-shade-2: var(--iso-shade-2);
+  --anatomy-shade-3: var(--iso-shade-3);
+  --anatomy-hi: var(--iso-line);
+  --anatomy-mid: var(--iso-line-mid);
+  --anatomy-lo: var(--iso-line-low);
+  --anatomy-faint: var(--iso-line-low);
+  --anatomy-halo: var(--iso-halo);
+  --anatomy-dot: var(--iso-line);
+  --anatomy-weight: 1px;
+}
+/* The chips keep the tones of their own colour in both themes. */
+.theme .xeon { --anatomy-top: var(--iso-xeon-top); --anatomy-shade-0: var(--iso-xeon-side); --anatomy-shade-1: var(--iso-xeon-side); --anatomy-shade-2: var(--iso-xeon-face); --anatomy-shade-3: var(--iso-xeon-face); }
+.theme .gpu { --anatomy-top: var(--dds-blue-300); --anatomy-shade-0: var(--dds-blue-600); --anatomy-shade-1: var(--dds-blue-500); --anatomy-shade-2: var(--dds-blue-500); --anatomy-shade-3: var(--dds-blue-400); }
+.theme .xeonLine { stroke: var(--iso-xeon-line); }
+.theme .gpuLine { stroke: var(--dds-blue-800); stroke-opacity: 0.55; }
+
+.site { --state: var(--color-good-mark); }
+.theme .signal { stroke: var(--state); stroke-width: 2.5; }
+.cable, .pulse { fill: none; stroke-linecap: round; }
+.cable { stroke: var(--iso-line-low); stroke-width: 2.5; }
+.pulse { stroke: var(--color-action); stroke-width: 5; stroke-dasharray: 0.1 26; opacity: 0; }
+.site[data-site='0'], .site[data-site='2'] { --state: var(--color-fault-mark); }
+.site[data-site='0'] .signal, .site[data-site='2'] .signal { animation: heal 9s linear infinite; }
+.site[data-site='0'] .pulse, .site[data-site='2'] .pulse { opacity: 1; animation: ask 9s linear infinite; }
+.site[data-site='2'] .signal, .site[data-site='2'] .pulse { animation-delay: 1.2s; }
+@keyframes heal {
+  0%, 22% { stroke: var(--color-fault-mark); }
+  27%, 62% { stroke: var(--color-action); }
+  68%, 95% { stroke: var(--color-good-mark); }
+  100% { stroke: var(--color-fault-mark); }
+}
+@keyframes ask {
+  0%, 20% { opacity: 0; stroke-dashoffset: 0; }
+  26% { opacity: 1; }
+  60% { opacity: 1; }
+  66%, 100% { opacity: 0; stroke-dashoffset: -260.1; }
+}
+
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; color: var(--color-text-soft); font-size: var(--text-small); }
+.keys span { display: inline-flex; align-items: center; gap: 8px; }
+.keys span::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: var(--color-fault-mark); }
+.keys [data-key='work']::before { background: var(--color-action); }
+.keys [data-key='good']::before { background: var(--color-good-mark); }
+.keys [data-key='gpu']::before { width: 10px; height: 10px; background: var(--color-gpu); }
+.keys [data-key='xeon']::before { width: 10px; height: 10px; background: var(--color-xeon); }
