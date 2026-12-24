@@ -2,6 +2,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { use, useEffect, useRef } from 'react'
 import { MathUtils, type Group } from 'three'
+import { CARD_PARTS } from './labels'
 import { loadMarkings, type Markings } from './markings'
 import { PartLabel } from './PartLabel'
 import { Boxes, Mark, type Box } from './parts'
@@ -207,19 +208,19 @@ export function CrescentIslandCard({ open = false, still = false }: { open?: boo
         <Mounting />
         <group ref={heatsink}>
           <Heatsink />
-          {open && <PartLabel part="heatsink" at={[12, 9.4, 3.3]} rise={70} side="right" />}
+          {open && <PartLabel label={CARD_PARTS.heatsink} at={[12, 9.4, 3.3]} rise={70} side="right" />}
         </group>
         <group ref={shroud}>
           <Shroud marks={marks} />
-          {open && <PartLabel part="cover" at={[13, 1.4, SHROUD_FRONT]} rise={-34} />}
+          {open && <PartLabel label={CARD_PARTS.cover} at={[13, 1.4, SHROUD_FRONT]} rise={-34} />}
         </group>
         {open && (
           <>
-            <PartLabel part="delivery" at={[4.45, 2.4, 0.7]} rise={-108} />
-            <PartLabel part="chip" at={[CHIP[0], CHIP[1], 0.6]} rise={138} side="left" />
-            <PartLabel part="memory" at={[CHIP[0] + 4, CHIP[1] + 2.4, 0.4]} rise={56} side="right" />
-            <PartLabel part="power" at={[25.7, 8.6, 1.3]} rise={84} side="right" />
-            <PartLabel part="pcie" at={[11, 0.3, 0.2]} rise={-34} />
+            <PartLabel label={CARD_PARTS.delivery} at={[4.45, 2.4, 0.7]} rise={-108} />
+            <PartLabel label={CARD_PARTS.chip} at={[CHIP[0], CHIP[1], 0.6]} rise={138} side="left" />
+            <PartLabel label={CARD_PARTS.memory} at={[CHIP[0] + 4, CHIP[1] + 2.4, 0.4]} rise={56} side="right" />
+            <PartLabel label={CARD_PARTS.power} at={[25.7, 8.6, 1.3]} rise={84} side="right" />
+            <PartLabel label={CARD_PARTS.pcie} at={[11, 0.3, 0.2]} rise={-34} />
           </>
         )}
       </group>

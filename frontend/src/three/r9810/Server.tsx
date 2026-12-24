@@ -6,8 +6,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useSceneTheme } from '../../theme/scene'
 import { InstalledCard } from '../crescent-island/InstalledCard'
 import { loadMarkings } from '../crescent-island/markings'
+import { PartLabel } from '../crescent-island/PartLabel'
 import type { Triple } from '../solids'
 import { serverParts } from './build'
+import { SERVER_LABELS } from './labels'
 import { BOARD, CARD, CPU, FRONT } from './layout'
 import { loadWordmark } from './textures'
 import type { ServerView } from './views'
@@ -98,6 +100,7 @@ export function Server({ view, still }: { view: ServerView; still: boolean }) {
       <Lid open={view !== 'front'} still={still} />
       <Marker at={[CPU.x, BOARD.y + 6.7, CPU.z]} size={[10.2, 15.8]} on={view === 'xeon'} still={still} />
       <Marker at={[CARD.x + 0.75, 4, CARD.z - 1.8]} size={[11.6, 27.6]} on={view === 'gpu'} still={still} />
+      {SERVER_LABELS[view].map(({ at, rise, side, ...label }) => <PartLabel key={`${view} ${label.name}`} label={label} at={at} rise={rise} side={side} />)}
     </group>
   )
 }

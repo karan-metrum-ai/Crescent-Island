@@ -11,11 +11,12 @@
 .label[data-side='left'] .tag { translate: -100% 0; }
 .label[data-side='right'] .tag { translate: 0 0; }
 .tag b { display: none; }
-/* A narrow screen has room for numbers only: the list under the model names them. */
+/* A narrow screen has no room for details. Numbered parts show the number only: the list under the model names them. */
 @media (max-width: 720px) {
-  /* Shorter lines keep the numbers inside the smaller picture. */
+  /* Shorter lines keep the labels inside the smaller picture. */
   .label { --line: calc(var(--rise) * 0.5); }
-  .tag, .label[data-side] .tag { display: block; translate: -50% 0; padding: 0 var(--space-2); }
-  .tag b { display: inline; color: var(--color-title); }
-  .tag strong, .tag span { display: none; }
+  .tag span { display: none; }
+  .label[data-numbered] .tag { display: block; translate: -50% 0; padding: 0 var(--space-2); }
+  .label[data-numbered] b { display: inline; color: var(--color-title); }
+  .label[data-numbered] strong { display: none; }
 }
