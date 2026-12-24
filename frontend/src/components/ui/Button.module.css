@@ -1,0 +1,21 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-action);
+  border-radius: var(--button-radius);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: var(--button-weight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--time-quick), color var(--time-quick), border-color var(--time-quick);
+}
+.button:hover { border-color: var(--color-action-hover); background: var(--color-action-hover); }
+.button:active { border-color: var(--color-action-press); background: var(--color-action-press); }
+.button[data-kind='quiet'] { background: none; color: var(--color-action); }
+.button[data-kind='quiet']:hover { background: var(--color-active-soft); color: var(--color-action-press); }

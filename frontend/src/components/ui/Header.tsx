@@ -31,10 +31,10 @@ export function Header({ route }: { route: Route }) {
 }
 
 function ThemeSwitch() {
-  const dark = useTheme() === 'dell-dark'
+  const dark = useTheme() === 'dark'
   const label = dark ? 'Use the light theme' : 'Use the dark theme'
   return (
-    <button type="button" className={styles.theme} aria-label={label} title={label} onClick={() => setTheme(dark ? 'dell-light' : 'dell-dark')}>
+    <button type="button" className={styles.theme} aria-label={label} title={label} onClick={() => setTheme(dark ? 'light' : 'dark')}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {dark ? (
           <><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" /></>

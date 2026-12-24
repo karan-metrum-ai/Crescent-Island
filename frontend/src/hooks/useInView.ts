@@ -13,3 +13,11 @@ export function useInView<T extends Element>(rootMargin = '0px') {
   }, [rootMargin])
   return [ref, inView] as const
 }
+
+/** True from the first time an element comes on screen, so a reveal plays once. */
+export function useSeen<T extends Element>(rootMargin = '0px') {
+  const [ref, inView] = useInView<T>(rootMargin)
+  const [seen, setSeen] = useState(false)
+  if (inView && !seen) setSeen(true)
+  return [ref, seen] as const
+}

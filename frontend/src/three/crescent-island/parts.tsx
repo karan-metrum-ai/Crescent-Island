@@ -36,12 +36,12 @@ export function Boxes({ boxes, children }: { boxes: readonly Box[]; children: Re
   )
 }
 
-/** A printed mark that sits just above a surface. */
-export function Mark({ map, at, size, flat = false }: { map: Texture; at: Triple; size: readonly [number, number]; flat?: boolean }) {
+/** A printed mark that sits just above a surface. `lift` pulls it forward in depth: leave it off if anything can cover the mark. */
+export function Mark({ map, at, size, flat = false, lift = true }: { map: Texture; at: Triple; size: readonly [number, number]; flat?: boolean; lift?: boolean }) {
   return (
     <mesh position={at} rotation={[flat ? -Math.PI / 2 : 0, 0, 0]}>
       <planeGeometry args={[size[0], size[1]]} />
-      <meshStandardMaterial map={map} transparent metalness={0.35} roughness={0.4} polygonOffset polygonOffsetFactor={-2} />
+      <meshStandardMaterial map={map} transparent metalness={0.35} roughness={0.4} polygonOffset={lift} polygonOffsetFactor={-2} />
     </mesh>
   )
 }

@@ -1,10 +1,14 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 import { lazy, useState } from 'react'
+import { useSeen } from '../../hooks/useInView'
 import { Chapters } from '../../components/chapters/Chapters'
 import { CoreMap } from '../../components/core-map/CoreMap'
+import { Button } from '../../components/ui/Button'
 import { Lazy3D } from '../../components/ui/Lazy3D'
 import { ChipTag, EvidenceTag, Section } from '../../components/ui/ui'
-import { AGENTS, HIDDEN_SLIDES, LAYERS, LOOP, NETWORK, type NodeId } from '../../content/deck'
+import { AGENTS, HIDDEN_SLIDES, LAYERS, LOOP, NETWORK, type NodeId, SUT } from '../../content/deck'
+import { DataFlow } from './DataFlow'
+import { IncidentFilm } from './IncidentFilm'
 import styles from './How.module.css'
 
 const CrescentIslandScene = lazy(() => import('../../three/crescent-island/CrescentIslandScene'))
@@ -14,7 +18,10 @@ export function How() {
     <main>
       <section className={styles.intro} data-chapter="The loop">
         <h1>How one server heals a 5G core</h1>
-        <p>A fault goes in. Signals come out. Agents work out the cause and send one fix back.</p>
+        <div className={styles.lead}>
+          <p>A fault goes in. Signals come out. Agents work out the cause and send one fix back.</p>
+          <EvidenceTag is="partly" />
+        </div>
         <ol className={styles.loop}>
           {LOOP.map(({ title, text }) => (
             <li key={title}>
@@ -25,15 +32,18 @@ export function How() {
         </ol>
       </section>
       <Network />
+      <DataFlow />
+      <IncidentFilm />
       <Reasoning />
       <Agents />
       <Layers />
       <CoreBudget />
-      <Section id="beyond" tint title="The same loop fits other networks" lead="Collect, detect, diagnose, act, record and learn. Only the tools change from one domain or vendor to the next.">
+      <System />
+      <Section id="beyond" title="The same loop fits other networks" lead="Collect, detect, diagnose, act, record and learn. Only the tools change from one domain or vendor to the next.">
         <ul className={styles.beyond}>
-          <li><strong>Safe to act</strong>Tools that change things are limited by role, and only run when the Operations Manager assigns them.</li>
-          <li><strong>Fits your process</strong>Each incident ends in a ticket, so existing IT service tools keep working.</li>
-          <li><strong>Built on standards</strong>3GPP for the network, TM Forum for operations and MCP for the tools.</li>
+          <li><h3>Safe to act</h3>Tools that change things are limited by role, and only run when the Operations Manager assigns them.</li>
+          <li><h3>Fits your process</h3>Each incident ends in a ticket, so existing IT service tools keep working.</li>
+          <li><h3>Built on standards</h3>3GPP for the network, TM Forum for operations and MCP for the tools.</li>
         </ul>
       </Section>
       <Chapters />
@@ -46,11 +56,13 @@ function Network() {
   const part = NETWORK[selected]
   return (
     <Section id="network" title="A 5G core is a set of familiar services" lead="Open5GS runs each one in its own container, and every site gets a full copy. Select a part to see what it does.">
-      <CoreMap selected={selected} onSelect={setSelected} label="Parts of one 5G site" />
+      <div className={styles.network}>
+        <CoreMap selected={selected} onSelect={setSelected} label="Parts of one 5G site" />
       <div className={styles.part} aria-live="polite">
         <h3>{part.name} <span>{part.telecom}</span></h3>
         <p className={styles.like}>{part.like}</p>
         <p>{part.does}</p>
+      </div>
       </div>
     </Section>
   )
@@ -72,7 +84,7 @@ function Reasoning() {
             <div><dt>Xe3P cores</dt><dd>32</dd></div>
             <div><dt>air-cooled PCIe card</dt><dd>350 W</dd></div>
           </dl>
-          <button type="button" className={styles.look} onClick={() => setOpen(!open)}>{open ? 'Close the card' : 'Look inside'}</button>
+          <Button kind="quiet" onClick={() => setOpen(!open)}>{open ? 'Close the card' : 'Look inside'}</Button>
           <p className={styles.note}>Card facts from Intel. The internal layout shown is illustrative.</p>
         </div>
       </div>
@@ -99,7 +111,7 @@ function Agents() {
   const [active, setActive] = useState(0)
   const agent = AGENTS[active]
   return (
-    <Section id="agents" title="Six agents, each with its own tools" lead="An agent sees only the tools it was given. The ones that change the network run only when the Operations Manager assigns the job.">
+    <Section id="agents" title="Six agents, each with its own tools" lead="An agent sees only the tools it was given. The ones that change the network run only when the Operations Manager assigns the job." evidence="partly">
       <div className={styles.agents}>
         <ul>
           {AGENTS.map(({ name, role }, i) => (
@@ -115,8 +127,8 @@ function Agents() {
           <h3>{agent.name}</h3>
           <p>Hands back: {agent.gives.charAt(0).toLowerCase() + agent.gives.slice(1)}.</p>
           <ul>
-            {agent.tools.map(({ id, fixes }) => (
-              <li key={id}><code>{id}</code>{fixes && <span>Changes the network</span>}</li>
+            {agent.tools.map(({ id, fixes, planned }) => (
+              <li key={id}><code>{id}</code>{(fixes || planned) && <span>{!fixes ? 'New in the design' : planned ? 'Changes the network, not built yet' : 'Changes the network'}</span>}</li>
             ))}
           </ul>
         </div>
@@ -137,22 +149,42 @@ function Layers() {
           </li>
         ))}
       </ol>
-      <p className={styles.base}>Ubuntu 24.04, Linux 7.0, Docker Compose. 1 TB of DDR5-8000 memory.</p>
+      <p className={styles.base}>Ubuntu 24.04, Linux 7.0, Docker Compose. 1,007 GiB of usable DDR5-8000 memory.</p>
     </Section>
   )
 }
 
-/** One square per core, so the squares add up to the processor. */
-function CoreBudget() {
+function System() {
   return (
-    <Section id="cores" title="Where 192 cores go" lead="Each square is one Xeon 7 core. This is the starting split, set by one configuration value. It will be tuned once the cost of a site is measured.">
-      <EvidenceTag is="design" />
-      <ul className={styles.cores}>
-        {HIDDEN_SLIDES.coreBudget.map(({ cores, use }) => (
+    <Section id="system" tint title="The system under test" lead="The server as it is configured today. It is pre-production hardware, so these details can change before launch.">
+      <dl className={styles.system}>
+        {SUT.map(({ part, chip, detail }) => (
+          <div key={part}>
+            <dt>{part}{chip && <ChipTag chip={chip} />}</dt>
+            <dd>{detail.map((line) => <span key={line}>{line}</span>)}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  )
+}
+
+/** One square per core, so the squares add up to the processor. They fill in as a mosaic. */
+function CoreBudget() {
+  const [ref, seen] = useSeen<HTMLUListElement>('-15% 0px')
+  return (
+    <Section id="cores" title="Where 192 cores go" lead="Each square is one Xeon 7 core. This is the starting split, set by one configuration value. It will be tuned once the cost of a site is measured." evidence="design">
+      <ul ref={ref} className={styles.cores} data-live={seen || undefined}>
+        {HIDDEN_SLIDES.coreBudget.map(({ cores, use }, row) => (
           <li key={use}>
             <strong>{cores}</strong>
             <span>{use}</span>
-            <span className={styles.squares} style={{ '--cores': cores } as React.CSSProperties} aria-hidden="true" />
+            <span className={styles.squares} aria-hidden="true">
+              {Array.from({ length: cores }, (_, i) => (
+                // A scattered order within the row, one row after another.
+                <i key={i} style={{ animationDelay: `${row * 140 + ((i * 37) % cores) * 9}ms` }} />
+              ))}
+            </span>
           </li>
         ))}
       </ul>

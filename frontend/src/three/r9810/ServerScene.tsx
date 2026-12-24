@@ -1,11 +1,13 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
-import { ContactShadows } from '@react-three/drei'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useRef } from 'react'
-import { MathUtils, Vector3 } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef, useState } from 'react'
+import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { useStillness } from '../../hooks/useMedia'
-import { Studio } from '../Studio'
+import { useSceneTheme } from '../../theme/scene'
+import { SceneCanvas } from '../SceneCanvas'
 import { Server } from './Server'
+import { H } from './layout'
+import { floorShadow } from './textures'
 import { SHOTS, type ServerView } from './views'
 
 const FOV = 24
@@ -70,23 +72,39 @@ function CameraRig({ view, still }: { view: ServerView; still: boolean }) {
     const flat = Math.cos(now.pitch) * now.distance
     camera.position.set(now.target.x + Math.sin(now.yaw) * flat, now.target.y + Math.sin(now.pitch) * now.distance, now.target.z + Math.cos(now.yaw) * flat)
     camera.lookAt(now.target)
+    // A tight depth range around the server keeps surfaces that lie close together from flickering.
+    const lens = camera as PerspectiveCamera
+    lens.near = Math.max(5, now.distance - 80)
+    lens.far = now.distance + 130
+    lens.updateProjectionMatrix()
     const left = Math.abs(now.yaw - goal.yaw) + Math.abs(now.pitch - goal.pitch) + (Math.abs(now.distance - goal.distance) + now.target.distanceTo(goal.target)) / 100
     if (left > 0.0005) again()
   })
   return null
 }
 
+/** Soft shadow under the server, painted once. */
+function Table() {
+  const [shadow] = useState(floorShadow)
+  const strength = useSceneTheme().shadow
+  return (
+    <mesh position={[0, -H / 2 - 0.4, 0]} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[84, 118]} />
+      <meshBasicMaterial map={shadow} transparent opacity={strength} depthWrite={false} toneMapped={false} />
+    </mesh>
+  )
+}
+
 export default function ServerScene({ view }: { view: ServerView }) {
   const still = useStillness()
   return (
-    <Canvas camera={{ fov: FOV, near: 5, far: 900 }} dpr={[1, 2]} frameloop="demand">
+    <SceneCanvas camera={{ fov: FOV }} shadows="percentage">
       <CameraRig view={view} still={still} />
-      <Suspense fallback={null}>
-        <Studio />
-        <directionalLight position={[-30, 60, 50]} intensity={1.2} />
-        <Server view={view} still={still} />
-        <ContactShadows position={[0, -4.9, 0]} scale={150} far={12} blur={2.4} opacity={0.5} resolution={512} />
-      </Suspense>
-    </Canvas>
+      <directionalLight castShadow position={[-34, 84, 40]} intensity={1.7} shadow-mapSize={[2048, 2048]} shadow-normalBias={0.08} shadow-bias={-0.0004}>
+        <orthographicCamera attach="shadow-camera" args={[-52, 52, 52, -52, 30, 170]} />
+      </directionalLight>
+      <Table />
+      <Server view={view} still={still} />
+    </SceneCanvas>
   )
 }

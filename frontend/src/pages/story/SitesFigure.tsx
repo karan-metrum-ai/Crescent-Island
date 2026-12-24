@@ -2,19 +2,19 @@
 import { Dots, Line, Solid } from '../../components/iso/react/draw'
 import * as k from '../../components/iso/iso-kit'
 import '../../components/iso/iso.css'
+import { ServerIso } from './ServerIso'
+import { SERVER, SERVER_TOP } from './serverPlan'
 import styles from './SitesFigure.module.css'
 
 const WIDTH = 1080
-const HEIGHT = 610
+const HEIGHT = 740
 const TILE = 104
 const PITCH = 138
 const SITES = [0, 1, 2, 3]
-const SERVER: k.Plan = { x: 104, y: 208, w: 262, d: 196, r: 5 }
-const SERVER_H = 34
 const MAST = 128
 
 const P = k.fitProjection(
-  [...k.boxCorners({ x: 0, y: 0, w: PITCH * 3 + TILE, d: TILE, r: 0 }, -8, 0), ...k.boxCorners(SERVER, -6, SERVER_H), [TILE / 2 - 14, 30, MAST + 18]],
+  [...k.boxCorners({ x: 0, y: 0, w: PITCH * 3 + TILE, d: TILE, r: 0 }, -8, 0), ...k.boxCorners({ ...SERVER, x: SERVER.x - 13, w: SERVER.w + 26 }, -6, SERVER_TOP), [TILE / 2 - 14, 30, MAST + 18]],
   WIDTH, HEIGHT, { pad: 20, azimuth: 50, elevation: 31 },
 )
 const box = (x: number, y: number, w: number, d: number, z: number, h: number, r = 1.5, bevel = 0) => k.slabOf({ x, y, w, d, r }, z, h, P, 4, bevel)
@@ -74,7 +74,7 @@ function Site({ index }: { index: number }) {
 /** Cable from a site to the back of the server, flat on the floor with one rounded step sideways. */
 function cable(index: number) {
   const from = index * PITCH + TILE / 2
-  const to = SERVER.x + 40 + index * 60
+  const to = SERVER.x + 40 + index * 66
   const bend = 146 + (index === 0 || index === 3 ? 22 : 0)
   const side = Math.sign(to - from)
   const r = Math.min(10, Math.abs(to - from) / 2)
@@ -87,44 +87,17 @@ function cable(index: number) {
   return k.onTop([[from, TILE], ...corner(from, bend - r, side, 1, true), ...corner(to - side * r, bend, side, 1, false), [to, SERVER.y]], -6, P)
 }
 
-function Machine() {
-  const { x, y, w, d } = SERVER
-  const front = y + d
-  const inner = { x: x + 8, y: y + 8, w: w - 16, d: d - 42, r: 2 }
-  const z = SERVER_H
-  const card = { x: x + 26, y: y + 18, w: 58, d: 118, r: 3 }
-  const cpu = { x: x + 134, y: y + 74, w: 58, d: 58, r: 3 }
+/** A name outside the machine, with a line to the part it names. Readable where the printing on the part is not. */
+function Callout({ part, to, title, note, anchor }: { part: k.Point3; to: k.Flat; title: string; note: string; anchor: 'start' | 'end' }) {
+  const [px, py] = k.iso(part, P)
+  const [tx, ty] = to
+  const end = anchor === 'start' ? tx + 270 : tx - 300
   return (
-    <g>
-      <path className="iso-halo" d={k.haloOf(SERVER, -6, 10, P)} />
-      <Solid paths={k.slabOf(SERVER, -6, z + 6, P, 5, 1)} tone="hi" />
-      <Line d={k.planOutline(inner, z, P, 3)} tone="mid" />
-      <Line d={k.lineOnTop([x, front - 26], [x + w, front - 26], z, P)} tone="mid" />
-
-      <Line d={steps(12).map((i) => k.segment([x + 12 + i * 20, front, -1], [x + 12 + i * 20, front, z - 4], P)).join('')} tone="lo" />
-      <Line d={[-1, z - 4].map((h) => k.segment([x + 12, front, h], [x + 232, front, h], P)).join('')} tone="lo" />
-      <Dots points={at(steps(11).map((i) => [x + 22 + i * 20, front, z - 9]))} size={1.2} tone="hi" />
-
-      {steps(7).map((i) => <Solid key={i} paths={box(cpu.x - 22 + i * 2.6 - (i % 2) * 0.2, cpu.y - 4, 1.3, 66, z, 9, 0.3)} tone="mid" crease="none" />)}
-      <Solid paths={k.slabOf(k.insetPlan(cpu, -4), z, 3, P, 4)} tone="mid" />
-      <g className={styles.xeon}><Solid paths={k.slabOf(cpu, z + 3, 13, P, 4, 0.8)} tone="hi" /></g>
-      <Line d={steps(11).map((i) => k.lineOnTop([cpu.x + 4 + i * 5, cpu.y + 2], [cpu.x + 4 + i * 5, cpu.y + 56], z + 16, P)).join('')} className={styles.xeonLine} free />
-      {steps(7).map((i) => <Solid key={i} paths={box(cpu.x + 64 + i * 2.8, cpu.y - 4, 1.3, 66, z, 9, 0.3)} tone="mid" crease="none" />)}
-
-      <Solid paths={k.slabOf(k.insetPlan(card, -3), z, 2, P, 4)} tone="mid" />
-      <g className={styles.gpu}><Solid paths={k.slabOf(card, z + 2, 15, P, 5, 1)} tone="hi" /></g>
-      <Line d={k.planOutline(k.insetPlan(card, 5), z + 17, P, 3)} className={styles.gpuLine} />
-      <Line d={steps(16).map((i) => k.lineOnTop([card.x + 12, card.y + 16 + i * 5.6], [card.x + 46, card.y + 16 + i * 5.6], z + 17, P)).join('')} className={styles.gpuLine} free />
-      <Dots points={at(k.corners(card, 9).map(([px, py]) => [px, py, z + 17]))} size={1} tone="hi" />
-
-      {[x + 126, x + 156].map((px) => (
-        <g key={px}>
-          <Solid paths={box(px, y + 16, 24, 40, z, 9, 1.5, 0.6)} tone="mid" />
-          <Line d={steps(5).map((i) => k.lineOnTop([px + 4, y + 22 + i * 3], [px + 20, y + 22 + i * 3], z + 9, P)).join('')} tone="lo" free />
-        </g>
-      ))}
-      <Solid paths={box(x + 198, y + 16, 44, 40, z, 9, 1.5, 0.6)} tone="mid" />
-      <Line d={k.lineOnTop([x + 220, y + 17], [x + 220, y + 55], z + 9, P)} tone="lo" />
+    <g className={styles.callout}>
+      <path d={`M${px.toFixed(1)} ${py.toFixed(1)}L${end} ${ty + 4}H${tx}`} />
+      <circle cx={px} cy={py} r="3.5" />
+      <text x={tx} y={ty - 3} textAnchor={anchor}>{title}</text>
+      <text x={tx} y={ty + 17} textAnchor={anchor} data-note="">{note}</text>
     </g>
   )
 }
@@ -137,7 +110,7 @@ export function SitesFigure() {
           className="iso-svg"
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
-          aria-label="Four 5G sites, each with a mast, cabinets and phones, wired to one server. Two sites have a fault. Their questions travel to the same card in the server, and both sites recover."
+          aria-label="Four 5G sites, each with a mast, cabinets and phones, wired to one Dell PowerEdge R9810 with an Intel Xeon 7 processor and an Intel Crescent Island card. Two sites have a fault. Their questions travel to the same card in the server, and both sites recover."
         >
           {SITES.map((index) => (
             <g key={index} className={styles.site} data-site={index}><Site index={index} /></g>
@@ -148,7 +121,9 @@ export function SitesFigure() {
               <path className={styles.pulse} d={cable(index)} />
             </g>
           ))}
-          <Machine />
+          <ServerIso P={P} />
+          <Callout part={[SERVER.x + 92, SERVER.y + 176, 34]} to={[24, 190]} anchor="start" title="Intel Xeon 7" note="192 cores run all but the model" />
+          <Callout part={[SERVER.x + 262, SERVER.y + 92, 43]} to={[1056, 650]} anchor="end" title="Intel Crescent Island" note="GPU D270 does the reasoning" />
         </svg>
       </div>
       <figcaption className={styles.keys}>

@@ -1,4 +1,6 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
-.stage { min-width: 0; cursor: grab; touch-action: pan-y; }
+.stage { min-width: 0; cursor: grab; }
+/* Turning controls switch touch scrolling off. Up and down must still scroll the page. */
+.stage * { touch-action: pan-y !important; }
 .stage:active { cursor: grabbing; }
 .note { padding: var(--space-6); color: var(--color-text-soft); }

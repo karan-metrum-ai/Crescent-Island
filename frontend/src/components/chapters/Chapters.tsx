@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 import { useEffect, useState } from 'react'
+import { goTo, focusHeading, scrollToY, stopOf } from './goTo'
 import styles from './Chapters.module.css'
 
 interface Chapter {
@@ -9,9 +10,24 @@ interface Chapter {
 
 const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && !!target.closest('input, textarea, select, [role="radiogroup"], [role="tablist"]')
 
+/** Every place a presenter stops: the start of each chapter, then on through any that is taller than the screen. */
+function stopsOf(chapters: Chapter[]) {
+  const view = window.innerHeight
+  const page = (view - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) * 0.75
+  return chapters.flatMap(({ element }) => {
+    const start = stopOf(element)
+    const box = element.getBoundingClientRect()
+    const end = Math.min(box.bottom + window.scrollY - parseFloat(getComputedStyle(element).paddingBottom) + 24 - view, document.documentElement.scrollHeight - view)
+    const stops = [{ y: start, element }]
+    // A few hidden pixels are not worth a stop of their own.
+    for (let y = start; end - y > 60; ) stops.push({ y: (y = Math.round(Math.min(y + page, end))), element })
+    return stops
+  })
+}
+
 /**
  * Dots down the right side, one per [data-chapter] on the page. The left and right arrow keys, or a
- * presenter's clicker (Page Up and Page Down), move between chapters.
+ * presenter's clicker (Page Up and Page Down), step through the page without skipping anything.
  */
 export function Chapters() {
   const [chapters, setChapters] = useState<Chapter[]>([])
@@ -19,21 +35,27 @@ export function Chapters() {
 
   useEffect(() => {
     const found = [...document.querySelectorAll<HTMLElement>('[data-chapter]')].map((element) => ({ title: element.dataset.chapter ?? '', element }))
-    let current = 0
+    // Where a step in progress will end, so quick presses add up instead of restarting.
+    let goal: number | undefined
+    let settle = 0
     const update = () => {
+      clearTimeout(settle)
+      settle = window.setTimeout(() => (goal = undefined), 160)
       const line = window.innerHeight * 0.45
-      const passed = found.filter(({ element }) => element.getBoundingClientRect().top <= line).length
-      current = Math.max(0, passed - 1)
-      setActive(current)
+      setActive(Math.max(0, found.filter(({ element }) => element.getBoundingClientRect().top <= line).length - 1))
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isTyping(event.target)) return
       const by = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[event.key]
       if (!by) return
-      const next = found[current + by]
+      const from = goal ?? window.scrollY
+      const stops = stopsOf(found)
+      const next = by > 0 ? stops.find(({ y }) => y > from + 4) : stops.findLast(({ y }) => y < from - 4)
       if (!next) return
       event.preventDefault()
-      goTo(next.element)
+      goal = next.y
+      scrollToY(next.y)
+      focusHeading(next.element)
     }
     const first = requestAnimationFrame(() => {
       setChapters(found)
@@ -44,6 +66,7 @@ export function Chapters() {
     window.addEventListener('keydown', onKey)
     return () => {
       cancelAnimationFrame(first)
+      clearTimeout(settle)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
       window.removeEventListener('keydown', onKey)
@@ -59,9 +82,4 @@ export function Chapters() {
       ))}
     </nav>
   )
-}
-
-function goTo(element: HTMLElement) {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  element.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
 }

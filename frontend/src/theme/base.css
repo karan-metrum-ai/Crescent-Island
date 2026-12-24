@@ -1,0 +1,29 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: var(--header-height); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { color: var(--color-title); text-wrap: balance; }
+h1 { font-size: var(--text-display); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: var(--leading-tight); }
+h2 { font-size: var(--text-title); font-weight: var(--weight-medium); letter-spacing: var(--tracking-title); line-height: var(--leading-title); }
+h3 { font-size: var(--text-heading); font-weight: var(--weight-strong); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
+p { text-wrap: pretty; }
+strong { font-weight: var(--weight-strong); }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+code { font-family: var(--font-mono); font-size: var(--text-small); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+/* Headings take focus after a jump so screen readers follow. They are not controls. */
+[tabindex='-1']:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}

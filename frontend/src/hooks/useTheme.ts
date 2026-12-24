@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 import { useSyncExternalStore } from 'react'
 
-export type Theme = 'dell-light' | 'dell-dark'
+export type Theme = 'light' | 'dark'
 const KEY = 'theme'
 
 // index.html sets the first theme before the page paints, so <html data-theme> is the one source of truth.
@@ -10,7 +10,7 @@ const watch = (changed: () => void) => {
   observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
   return () => observer.disconnect()
 }
-const read = (): Theme => (document.documentElement.dataset.theme === 'dell-dark' ? 'dell-dark' : 'dell-light')
+const read = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
 export const useTheme = () => useSyncExternalStore(watch, read)
 

@@ -1,10 +1,10 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 import { ContactShadows, OrbitControls } from '@react-three/drei'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
 import { MathUtils } from 'three'
 import { useStillness } from '../../hooks/useMedia'
-import { Studio } from '../Studio'
+import { SceneCanvas } from '../SceneCanvas'
 import { CrescentIslandCard } from './CrescentIslandCard'
 
 const FOV = 26
@@ -33,20 +33,12 @@ function Framing({ open, still }: { open: boolean; still: boolean }) {
 export default function CrescentIslandScene({ open }: { open: boolean }) {
   const still = useStillness()
   return (
-    <Canvas
-      camera={{ position: [-34, 24, 56], fov: FOV, near: 1, far: 400 }}
-      dpr={[1, 2]}
-      frameloop="demand"
-      fallback={<p>This browser cannot show the 3D model.</p>}
-    >
-      <Suspense fallback={null}>
-        <Studio />
-        <directionalLight position={[10, 30, 24]} intensity={1.1} />
-        <CrescentIslandCard open={open} still={still} />
-        <ContactShadows position={[0, -7.2, 0]} scale={90} far={16} blur={2.2} opacity={0.42} resolution={512} />
-      </Suspense>
+    <SceneCanvas camera={{ position: [-34, 24, 56], fov: FOV, near: 20, far: 260 }}>
+      <directionalLight position={[10, 30, 24]} intensity={1.1} />
+      <CrescentIslandCard open={open} still={still} />
+      <ContactShadows position={[0, -7.2, 0]} scale={90} far={16} blur={2.2} opacity={0.42} resolution={512} />
       <Framing open={open} still={still} />
       <OrbitControls enablePan={false} enableZoom={false} enableDamping={!still} minPolarAngle={0.5} maxPolarAngle={1.75} />
-    </Canvas>
+    </SceneCanvas>
   )
 }

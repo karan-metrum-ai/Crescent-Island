@@ -1,39 +1,38 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 /* Jumping to a section stops just above its title, not at its empty top. */
-.section { padding: var(--space-section) 0; scroll-margin-top: calc(48px - var(--space-section)); }
+.section { padding: var(--gap-section) 0; scroll-margin-top: calc(var(--space-7) - var(--gap-section)); }
 .section[data-tint] { background: var(--color-surface); }
 .inner { width: min(100% - 2 * var(--page-gutter), var(--page-width)); margin: 0 auto; }
-.head { display: grid; gap: var(--space-4); max-width: 46rem; margin-bottom: clamp(32px, 3.6vw, 48px); }
-.head p { max-width: 40rem; color: var(--color-text-soft); font-size: var(--text-lead); }
+.head { display: grid; gap: var(--gap-text); max-width: 46rem; margin-bottom: var(--gap-head); }
+.head p { max-width: var(--measure); color: var(--color-text-soft); font-size: var(--text-lead); }
 
 .evidence {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: fit-content;
-  padding: 4px 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-control);
   background: var(--color-active-soft);
   color: var(--color-action-press);
   font-size: var(--text-small);
-  font-weight: 500;
-  line-height: 1.4;
+  font-weight: var(--weight-medium);
 }
-.evidence::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentcolor; }
+.evidence::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: var(--radius-round); background: currentcolor; }
 .evidence[data-is='partly']::before { background: linear-gradient(90deg, currentcolor 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px currentcolor; }
 .evidence[data-is='design'] { background: var(--color-planned-soft); color: var(--color-planned); }
 .evidence[data-is='design']::before { background: none; box-shadow: inset 0 0 0 1.5px currentcolor; }
 
-.chip { display: inline-flex; align-items: center; gap: 8px; color: var(--color-text-soft); font-size: var(--text-small); white-space: nowrap; }
-.chip::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: var(--color-xeon); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-soft); font-size: var(--text-small); white-space: nowrap; }
+.chip::before { content: ''; width: 10px; height: 10px; border-radius: var(--radius-mark); background: var(--color-xeon); }
 .chip[data-chip='gpu']::before { background: var(--color-gpu); }
 
 .footer {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-6) var(--page-gutter) var(--space-7);
+  padding: var(--gap-block) var(--page-side);
   border-top: 1px solid var(--color-line);
   color: var(--color-text-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
 }
 .footer p { max-width: 62rem; }
