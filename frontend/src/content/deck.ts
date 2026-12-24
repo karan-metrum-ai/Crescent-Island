@@ -16,7 +16,7 @@ export interface NetworkPart {
 }
 
 export const NETWORK: Record<NodeId, NetworkPart> = {
-  phones: { name: 'Phones', telecom: 'UE', like: 'A client device', does: 'Hundreds of simulated phones per site. Each one signs in, opens a session and sends traffic.' },
+  phones: { name: 'Phones', telecom: 'UE', like: 'A client device', does: 'Simulated phones that sign in, open a session and send traffic. The first run used three.' },
   tower: { name: 'Tower', telecom: 'gNB', like: 'An edge gateway', does: 'Carries radio traffic in from phones. Sends sign-ins one way and user data the other.' },
   amf: { name: 'Front door', telecom: 'AMF', like: 'An API gateway', does: 'Receives every sign-in and keeps track of who is connected.' },
   ausf: { name: 'Identity check', telecom: 'AUSF', like: 'An identity provider', does: 'Decides whether a phone is who it says it is.' },
@@ -73,7 +73,7 @@ const stepsOf = (s: Story): Step[] => [
   {
     title: 'Check three things',
     agent: 'Operations Manager',
-    text: 'Three agents look at once. They only read, so nothing can get worse.',
+    text: 'Three agents take a look. They only read, so nothing can get worse.',
     chips: ['xeon', 'gpu'],
     state: 'checking',
     checks: [
@@ -183,13 +183,14 @@ export interface Agent {
   name: string
   role: string
   gives: string
-  tools: { id: string; fixes?: boolean }[]
+  /** `planned` marks a tool the 21 December run needed and did not have. */
+  tools: { id: string; fixes?: boolean; planned?: boolean }[]
 }
 export const AGENTS: Agent[] = [
   { name: 'NOC Analyst', role: 'One per site. Watches logs, metrics and connected phones.', gives: 'What kind of incident, which site, which symptoms', tools: [{ id: 'get_logs_noc' }, { id: 'get_container_metrics_noc' }, { id: 'get_ue_inventory' }] },
   { name: 'Operations Manager', role: 'Runs the incident. Starts the checks and decides on the fix.', gives: 'The decision, and who applies it', tools: [{ id: 'task' }, { id: 'save_analysis' }] },
   { name: 'Packet Core', role: 'Knows the 5G core: users, sessions and configuration.', gives: 'The root cause', tools: [{ id: 'pc_db_query' }, { id: 'get_affected_subscribers' }, { id: 'nf_get_state' }, { id: 'nf_get_config' }, { id: 'amf_update_slices', fixes: true }] },
-  { name: 'Capacity Planning', role: 'Knows load: CPU, limits and copies.', gives: 'A load finding and a scaling plan', tools: [{ id: 'container_get_metadata' }, { id: 'get_container_metrics_noc' }, { id: 'scale_NF_pod', fixes: true }, { id: 'container_patch_resources', fixes: true }] },
+  { name: 'Capacity Planning', role: 'Knows load: CPU, limits and copies.', gives: 'A load finding and a scaling plan', tools: [{ id: 'container_get_metadata' }, { id: 'get_container_metrics_noc' }, { id: 'scale_NF_pod', fixes: true, planned: true }, { id: 'container_patch_resources', fixes: true }] },
   { name: 'Knowledge', role: 'Searches the standards, runbooks and past incidents.', gives: 'The best matches, with sources', tools: [{ id: 'rag_search' }] },
   { name: 'Reporting', role: 'Writes up what happened.', gives: 'A report and a ServiceNow ticket', tools: [{ id: 'generate_incident_report_from_correlation_id' }, { id: 'report_generate_markdown' }, { id: 'servicenow_create_ticket' }] },
 ]
@@ -212,8 +213,8 @@ export const LOOP = [
 ]
 
 /**
- * From slides that are hidden in the deck. Used only by CoreBudget and Throughput on the
- * How it works tab: remove those two sections to take this off the site.
+ * From slides that are hidden in the deck, apart from the 142 tokens a second, which is also on a visible one.
+ * CoreBudget and the throughput chart on the How it works tab use it, and ManySites uses the first and last rates.
  */
 export const HIDDEN_SLIDES = {
   coreBudget: [
