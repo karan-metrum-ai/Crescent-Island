@@ -23,6 +23,18 @@
 .theme .xeonLine { stroke: var(--iso-xeon-line); }
 .theme .gpuLine { stroke: var(--iso-gpu-line); stroke-opacity: 0.55; }
 
+.theme .model { fill: var(--iso-gpu-line); }
+.theme .dell { fill: var(--color-action); }
+.theme .bezel { fill: none; stroke: var(--iso-line-mid); stroke-width: 1.2; }
+.theme .fanTab { fill: none; stroke: var(--color-planned); stroke-width: 2; }
+.theme .status { stroke: var(--color-action); stroke-width: 4; stroke-linecap: round; }
+.callout path { fill: none; stroke: var(--iso-line-mid); stroke-width: 1; }
+.callout circle { fill: var(--color-action); }
+.callout text { fill: var(--color-title); font-size: var(--text-heading); font-weight: var(--weight-strong); }
+.callout text[data-note] { fill: var(--color-text-soft); font-size: var(--text-body); font-weight: var(--weight-normal); }
+/* The drawing scales down, so the names grow to stay readable. */
+@media (max-width: 720px) { .callout text { font-size: var(--text-title); } .callout text[data-note] { display: none; } }
+
 .site { --state: var(--color-good-mark); }
 .theme .signal { stroke: var(--state); stroke-width: 2.5; }
 .cable, .pulse { fill: none; stroke-linecap: round; }

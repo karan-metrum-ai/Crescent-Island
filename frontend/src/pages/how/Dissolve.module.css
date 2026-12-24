@@ -1,0 +1,5 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+.blocks { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); pointer-events: none; }
+/* At rest the blocks are gone, so with motion off the frame is simply clear. */
+.blocks span { background: var(--color-surface-tint); opacity: 0; animation: clear 90ms steps(1, end) backwards; }
+@keyframes clear { from { opacity: 1; } }

@@ -1,11 +1,14 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 import { lazy, useState } from 'react'
+import { useSeen } from '../../hooks/useInView'
 import { Chapters } from '../../components/chapters/Chapters'
 import { CoreMap } from '../../components/core-map/CoreMap'
 import { Button } from '../../components/ui/Button'
 import { Lazy3D } from '../../components/ui/Lazy3D'
 import { ChipTag, EvidenceTag, Section } from '../../components/ui/ui'
-import { AGENTS, HIDDEN_SLIDES, LAYERS, LOOP, NETWORK, type NodeId } from '../../content/deck'
+import { AGENTS, HIDDEN_SLIDES, LAYERS, LOOP, NETWORK, type NodeId, SUT } from '../../content/deck'
+import { DataFlow } from './DataFlow'
+import { IncidentFilm } from './IncidentFilm'
 import styles from './How.module.css'
 
 const CrescentIslandScene = lazy(() => import('../../three/crescent-island/CrescentIslandScene'))
@@ -29,11 +32,14 @@ export function How() {
         </ol>
       </section>
       <Network />
+      <DataFlow />
+      <IncidentFilm />
       <Reasoning />
       <Agents />
       <Layers />
       <CoreBudget />
-      <Section id="beyond" tint title="The same loop fits other networks" lead="Collect, detect, diagnose, act, record and learn. Only the tools change from one domain or vendor to the next.">
+      <System />
+      <Section id="beyond" title="The same loop fits other networks" lead="Collect, detect, diagnose, act, record and learn. Only the tools change from one domain or vendor to the next.">
         <ul className={styles.beyond}>
           <li><h3>Safe to act</h3>Tools that change things are limited by role, and only run when the Operations Manager assigns them.</li>
           <li><h3>Fits your process</h3>Each incident ends in a ticket, so existing IT service tools keep working.</li>
@@ -122,7 +128,7 @@ function Agents() {
           <p>Hands back: {agent.gives.charAt(0).toLowerCase() + agent.gives.slice(1)}.</p>
           <ul>
             {agent.tools.map(({ id, fixes, planned }) => (
-              <li key={id}><code>{id}</code>{fixes && <span>{planned ? 'Changes the network, not built yet' : 'Changes the network'}</span>}</li>
+              <li key={id}><code>{id}</code>{(fixes || planned) && <span>{!fixes ? 'New in the design' : planned ? 'Changes the network, not built yet' : 'Changes the network'}</span>}</li>
             ))}
           </ul>
         </div>
@@ -143,21 +149,42 @@ function Layers() {
           </li>
         ))}
       </ol>
-      <p className={styles.base}>Ubuntu 24.04, Linux 7.0, Docker Compose. 1 TB of DDR5-8000 memory.</p>
+      <p className={styles.base}>Ubuntu 24.04, Linux 7.0, Docker Compose. 1,007 GiB of usable DDR5-8000 memory.</p>
     </Section>
   )
 }
 
-/** One square per core, so the squares add up to the processor. */
+function System() {
+  return (
+    <Section id="system" tint title="The system under test" lead="The server as it is configured today. It is pre-production hardware, so these details can change before launch.">
+      <dl className={styles.system}>
+        {SUT.map(({ part, chip, detail }) => (
+          <div key={part}>
+            <dt>{part}{chip && <ChipTag chip={chip} />}</dt>
+            <dd>{detail.map((line) => <span key={line}>{line}</span>)}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  )
+}
+
+/** One square per core, so the squares add up to the processor. They fill in as a mosaic. */
 function CoreBudget() {
+  const [ref, seen] = useSeen<HTMLUListElement>('-15% 0px')
   return (
     <Section id="cores" title="Where 192 cores go" lead="Each square is one Xeon 7 core. This is the starting split, set by one configuration value. It will be tuned once the cost of a site is measured." evidence="design">
-      <ul className={styles.cores}>
-        {HIDDEN_SLIDES.coreBudget.map(({ cores, use }) => (
+      <ul ref={ref} className={styles.cores} data-live={seen || undefined}>
+        {HIDDEN_SLIDES.coreBudget.map(({ cores, use }, row) => (
           <li key={use}>
             <strong>{cores}</strong>
             <span>{use}</span>
-            <span className={styles.squares} style={{ '--cores': cores } as React.CSSProperties} aria-hidden="true" />
+            <span className={styles.squares} aria-hidden="true">
+              {Array.from({ length: cores }, (_, i) => (
+                // A scattered order within the row, one row after another.
+                <i key={i} style={{ animationDelay: `${row * 140 + ((i * 37) % cores) * 9}ms` }} />
+              ))}
+            </span>
           </li>
         ))}
       </ul>

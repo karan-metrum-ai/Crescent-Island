@@ -187,12 +187,12 @@ export interface Agent {
   tools: { id: string; fixes?: boolean; planned?: boolean }[]
 }
 export const AGENTS: Agent[] = [
-  { name: 'NOC Analyst', role: 'One per site. Watches logs, metrics and connected phones.', gives: 'What kind of incident, which site, which symptoms', tools: [{ id: 'get_logs_noc' }, { id: 'get_container_metrics_noc' }, { id: 'get_ue_inventory' }] },
+  { name: 'NOC Analyst', role: 'One per site. Watches logs, metrics and connected phones.', gives: 'What kind of incident, which site, which symptoms', tools: [{ id: 'get_logs_noc' }, { id: 'get_container_metrics_noc' }, { id: 'get_ue_inventory', planned: true }] },
   { name: 'Operations Manager', role: 'Runs the incident. Starts the checks and decides on the fix.', gives: 'The decision, and who applies it', tools: [{ id: 'task' }, { id: 'save_analysis' }] },
-  { name: 'Packet Core', role: 'Knows the 5G core: users, sessions and configuration.', gives: 'The root cause', tools: [{ id: 'pc_db_query' }, { id: 'get_affected_subscribers' }, { id: 'nf_get_state' }, { id: 'nf_get_config' }, { id: 'amf_update_slices', fixes: true }] },
+  { name: 'Packet Core', role: 'Knows the 5G core: users, sessions and configuration.', gives: 'The root cause', tools: [{ id: 'pc_db_query' }, { id: 'get_affected_subscribers' }, { id: 'nf_get_state' }, { id: 'nf_get_config' }, { id: 'amf_update_slices', fixes: true, planned: true }] },
   { name: 'Capacity Planning', role: 'Knows load: CPU, limits and copies.', gives: 'A load finding and a scaling plan', tools: [{ id: 'container_get_metadata' }, { id: 'get_container_metrics_noc' }, { id: 'scale_NF_pod', fixes: true, planned: true }, { id: 'container_patch_resources', fixes: true }] },
-  { name: 'Knowledge', role: 'Searches the standards, runbooks and past incidents.', gives: 'The best matches, with sources', tools: [{ id: 'rag_search' }] },
-  { name: 'Reporting', role: 'Writes up what happened.', gives: 'A report and a ServiceNow ticket', tools: [{ id: 'generate_incident_report_from_correlation_id' }, { id: 'report_generate_markdown' }, { id: 'servicenow_create_ticket' }] },
+  { name: 'Knowledge', role: 'Searches the standards, runbooks and past incidents.', gives: 'The best matches, with sources', tools: [{ id: 'rag_search', planned: true }] },
+  { name: 'Reporting', role: 'Writes up what happened.', gives: 'A report and a ServiceNow ticket', tools: [{ id: 'generate_incident_report_from_correlation_id' }, { id: 'report_generate_markdown' }, { id: 'servicenow_create_ticket', planned: true }] },
 ]
 
 export const LAYERS = [
@@ -221,7 +221,7 @@ export const HIDDEN_SLIDES = {
     { cores: 59, use: '5G sites and their databases' },
     { cores: 47, use: 'Knowledge search on Intel AMX' },
     { cores: 24, use: 'Logs and metrics' },
-    { cores: 21, use: 'Simulated phones and towers' },
+    { cores: 21, use: 'Simulated phones and towers, counted apart' },
     { cores: 16, use: 'Host for the model server' },
     { cores: 15, use: 'Agents and their tools' },
     { cores: 10, use: 'Kept free' },
@@ -233,3 +233,65 @@ export const HIDDEN_SLIDES = {
     { requests: 16, rate: 142.1 },
   ],
 }
+
+/** What each fault looks like from outside: how it is caused and what the agents can read. Deck slides sc1 to sc4. */
+export interface UseCase {
+  trigger: string
+  /** Heading of the close-up, and the readings inside it. */
+  subject: string
+  signals: string[]
+  verify: string
+}
+export const USE_CASES: Record<string, UseCase> = {
+  'sign-in': {
+    trigger: 'One subscriber’s K, OPc, AMF field or SQN is corrupted in MongoDB.',
+    subject: 'One user record',
+    signals: ['Sign-in failures rise at the front door', 'Identity check and user records log failures for one IMSI', 'Fields to compare: K, OPc, AMF field, SQN'],
+    verify: 'The phone registers and gets a data session.',
+  },
+  router: {
+    trigger: 'In the design, real traffic goes through a data router held to 1 or 2 cores, until its CPU passes about 80%.',
+    subject: 'The data router',
+    signals: ['Router CPU past about 80%', 'Packet rate on the user-data link (N3)', 'Latency rising'],
+    verify: 'CPU and latency are normal again.',
+  },
+  storm: {
+    trigger: 'The towers restart on several sites at once.',
+    subject: 'The sign-in services',
+    signals: ['Registration rate and failures', 'CPU on the front door, identity check and user records', 'Connected phones per tower, on many sites'],
+    verify: 'Sign-ins are back on every site.',
+  },
+  slice: {
+    trigger: 'One network slice is removed through the front door’s configuration interface.',
+    subject: 'The slice list',
+    signals: ['Sessions fail on one slice only', 'The service registry may answer 403', 'Configured slices against what users need'],
+    verify: 'All three slices carry traffic.',
+  },
+}
+
+/** Where the data comes from and where it goes. Deck slide “From the simulator to the solution”. */
+export type FlowId = 'phones' | 'fault' | 'core' | 'logs' | 'metrics' | 'state' | 'agents' | 'model' | 'knowledge' | 'dashboard'
+export const FLOW: Record<FlowId, { name: string; made: string; data: string; tool?: string; planned?: boolean }> = {
+  phones: { name: 'Phones and towers', made: 'gNBSim', data: 'Sign-ins, session requests and user traffic, simulated for each site.' },
+  fault: { name: 'Fault injector', made: 'one change at a time', data: 'A record of exactly what it broke. That record also holds the value to put back.' },
+  core: { name: '5G core, one per site', made: 'Open5GS 2.8', data: 'Every network function writes logs and metrics, and keeps track of who is connected.' },
+  logs: { name: 'Logs', made: 'Vector to GreptimeDB', data: 'Log lines from every network function, such as a failed authentication for one subscriber.', tool: 'get_logs_noc' },
+  metrics: { name: 'Metrics', made: 'Prometheus, xpumd, IPMI', data: 'CPU per container, packet rate, latency, and GPU and server readings.', tool: 'get_container_metrics_noc' },
+  state: { name: 'Network state', made: 'who is connected', data: 'The list of connected phones on each site.', tool: 'get_ue_inventory', planned: true },
+  agents: { name: 'AI agents', made: 'Deep Agents and MCP tools', data: 'They read the three stores, form a diagnosis and send one fix back to the site.' },
+  model: { name: 'Model on the GPU', made: 'vLLM on Crescent Island', data: 'Prompts from the agents go in, and answers come back.' },
+  knowledge: { name: 'Knowledge base', made: 'PgVector, AMX embeddings', data: 'Standards, runbooks and past incidents. Each new report is added to it.', tool: 'rag_search', planned: true },
+  dashboard: { name: 'Dashboard', made: 'FastAPI behind it', data: 'Issues per site, the live agent trace, and cores and GPU in use.' },
+}
+
+/** The system under test, as configured. Pre-production hardware: check every line again before launch. */
+export const SUT: { part: string; chip?: Chip; detail: string[] }[] = [
+  { part: 'Server', detail: ['Dell PowerEdge R9810, board 08P1CD', 'Host name r9810'] },
+  { part: 'BIOS', detail: ['Dell 0.2.0 [X-REV], dated 29 October 2026', 'Pre-production'] },
+  { part: 'Processor', chip: 'xeon', detail: ['1 Intel Xeon engineering sample with 192 cores', '1 thread per core, up to 3.7 GHz', 'AVX-512 and AMX instructions'] },
+  { part: 'System memory', detail: ['1,007 GiB usable, in a single NUMA node', 'DDR5-8000'] },
+  { part: 'Accelerator', chip: 'gpu', detail: ['1 Intel Crescent Island, v3 card revision', '163,828 MiB (171.8 GB) of LPDDR5X card memory', 'PCI 0001:13:00.0, device 8086:674c'] },
+  { part: 'Accelerator link', detail: ['PCIe Gen5 x16, 32 GT/s', 'On a Gen6-capable root port, with a 512 GiB resizable BAR'] },
+  { part: 'Storage', detail: ['1 Micron NVMe drive, 1.92 TB (1.75 TiB)', 'Behind a Broadcom SAS40xx tri-mode controller', 'Root LVM volume of 1.74 TiB'] },
+  { part: 'Network', detail: ['2 Broadcom BCM57414 10/25 GbE ports, currently down', 'A USB 1 GbE adapter is the active uplink'] },
+]

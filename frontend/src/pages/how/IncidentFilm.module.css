@@ -1,0 +1,107 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+.film { display: grid; gap: var(--space-4); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.faults { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.faults button { min-height: var(--button-height); padding: 0 var(--space-4); border: 1px solid var(--color-line-strong); border-radius: var(--button-radius); background: none; color: var(--color-text-soft); font-weight: var(--button-weight); cursor: pointer; }
+.faults button:hover { border-color: var(--color-action); color: var(--color-action); }
+.faults button[aria-pressed='true'] { border-color: var(--color-title); background: var(--color-title); color: var(--color-page); }
+
+.screen { --frame: clamp(380px, 52svh, 520px); position: relative; overflow: hidden; height: var(--frame); border: 1px solid var(--color-line); border-radius: var(--radius-surface); background: var(--color-page); }
+.shot, .stage { position: absolute; inset: 0; }
+.stage { container: stage / inline-size; }
+.camera { position: absolute; inset: 0; display: grid; align-content: center; padding: 0 var(--space-3); transition: scale var(--time-calm) var(--ease); }
+.camera > div { width: 100%; max-width: calc(var(--frame) * 2.2); margin: 0 auto; }
+
+/* Hard smash: one cut with no easing into a frame that lands. No flash. */
+.shot[data-shot='0'] { animation: smash 220ms steps(3, end) backwards; }
+@keyframes smash { from { scale: 1.07; } }
+
+/* Macro push-in towards the part at fault. */
+.camera[data-push] { transform-origin: calc(var(--wx) * 100%) calc(var(--wy) * 100%); scale: 1.7; animation: push 1400ms var(--ease) backwards; }
+@keyframes push { from { scale: 1; } }
+
+/* Several parts at once need a gentler push. */
+.camera[data-push][data-wide] { scale: 1.3; }
+.design { position: absolute; top: var(--space-3); right: var(--space-3); }
+/* The map's traffic settles after two passes, inside five seconds. */
+.stage svg path { animation-iteration-count: 2; }
+
+/* Guidelines travel in from the edges and meet on the part. */
+.aim { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100%); pointer-events: none; }
+.aim i { position: absolute; background: var(--color-fault-mark); }
+.aim i:first-child { left: -1200px; top: 0; width: 2400px; height: 1px; animation: sweep-x 900ms var(--ease) backwards; }
+.aim i:nth-child(2) { left: 0; top: -700px; width: 1px; height: 1400px; animation: sweep-y 900ms var(--ease) backwards; }
+.aim b { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border: 2px solid var(--color-fault-mark); border-radius: var(--radius-mark); animation: lock 500ms var(--ease) 700ms backwards; }
+@keyframes sweep-x { from { translate: 0 -260px; opacity: 0; } }
+@keyframes sweep-y { from { translate: -420px 0; opacity: 0; } }
+@keyframes lock { from { scale: 2.2; opacity: 0; } }
+
+/* Detailed crop: the readings, cut out and set beside the part. */
+.crop, .report { position: absolute; right: var(--space-5); bottom: var(--space-5); padding: var(--space-5); border: 1px solid var(--color-line-strong); border-radius: var(--radius-surface); background: var(--color-page); }
+.crop { width: min(24rem, calc(100% - 2 * var(--space-5))); animation: crop 600ms var(--ease) 700ms backwards; }
+.crop li { padding: var(--space-2) 0; border-top: 1px solid var(--color-line); color: var(--color-text-soft); }
+.crop h3 { margin-bottom: var(--space-2); }
+@keyframes crop { from { clip-path: inset(0 100% 100% 0); } }
+.crop, .report { clip-path: inset(0); }
+.report { top: var(--space-5); right: auto; bottom: auto; left: var(--space-5); display: grid; border-color: var(--color-good-mark); animation: rise 500ms var(--ease) 700ms backwards; }
+.report strong { color: var(--color-title); }
+.report span { color: var(--color-text-soft); font-size: var(--text-small); }
+@keyframes rise { from { translate: 0 12px; opacity: 0; } }
+
+.agents { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 22rem); align-items: stretch; height: 100%; padding: var(--space-6); }
+.subject { display: grid; align-content: center; justify-items: center; text-align: center; color: var(--color-text-soft); }
+.subject strong { color: var(--color-title); }
+.icon { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: var(--space-3); border: 2px solid var(--color-fault-mark); border-radius: var(--radius-surface); background: var(--color-fault-soft); color: var(--color-fault); }
+.agents[data-fixing] .icon { border-color: var(--color-action); background: var(--color-active-soft); color: var(--color-action-press); }
+.wires { width: 100%; height: 100%; }
+.wires path { fill: none; stroke: var(--color-line-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* Curved paths are uncovered outwards for the checks, and back to the part for the one fix. */
+.wires path[data-used] { stroke: var(--color-action); }
+.wires { animation: out 900ms var(--ease) 300ms backwards; }
+.agents[data-fixing] .wires { animation-name: back; }
+@keyframes out { from { clip-path: inset(0 100% 0 0); } }
+@keyframes back { from { clip-path: inset(0 0 0 100%); } }
+.agents ul { display: grid; grid-template-rows: repeat(3, 1fr); }
+.agents li { align-self: center; display: grid; padding: var(--space-4); border: 1px solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-page); color: var(--color-text-soft); animation: rise 500ms var(--ease) backwards; animation-delay: calc(900ms + var(--turn) * 60ms); }
+.agents li strong { color: var(--color-title); }
+.agents li[data-used] { border-color: var(--color-action); }
+.agents li:not([data-used]) { opacity: 0.4; }
+.agents[data-fixing] li { animation: none; }
+
+.reel { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); }
+.reel button { display: grid; gap: var(--space-2); align-content: start; width: 100%; min-height: var(--target); padding: 0; border: 0; background: none; color: var(--color-text-soft); text-align: left; cursor: pointer; }
+.reel button[aria-current] { color: var(--color-title); font-weight: var(--weight-strong); }
+.meter { display: block; height: 3px; overflow: hidden; border-radius: var(--radius-mark); background: var(--color-line-strong); }
+.reel button[data-done] .meter, .meter span { background: var(--color-action); }
+.meter span { display: block; height: 100%; }
+.meter span[data-playing] { transform-origin: left; animation: fill linear both; }
+@keyframes fill { from { transform: scaleX(0); } }
+
+.caption { display: grid; align-content: start; gap: var(--space-1); min-height: 7.5rem; }
+.who { color: var(--color-action); font-weight: var(--weight-strong); }
+.says { max-width: 46rem; color: var(--color-title); font-size: var(--text-heading); line-height: var(--leading-heading); }
+.tools { overflow-wrap: anywhere; color: var(--color-text-soft); }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); color: var(--color-text-soft); }
+.status p { flex: 1 1 24rem; }
+
+/* The map turns upright by its own width, not the window's, so these follow it: 640px of map plus the camera's padding. */
+@container stage (max-width: 664px) {
+  .camera[data-push] { transform-origin: calc(var(--tx) * 100%) calc(var(--ty) * 100%); scale: 1.4; }
+}
+@container (max-width: 640px) {
+  .aim { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100%); }
+}
+
+@media (max-width: 720px) {
+  .faults { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .faults button { padding: var(--space-2); }
+  .screen { --frame: 560px; }
+  .report { top: auto; }
+  .crop, .report { right: var(--space-3); bottom: var(--space-3); left: var(--space-3); width: auto; padding: var(--space-4); }
+  .report { left: 36%; }  /* leaves the Internet node in view */
+  .agents { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); }
+  .wires { display: none; }
+  .agents ul { align-content: start; grid-template-rows: none; gap: var(--space-2); }
+  .shotName { display: none; }
+  .caption { min-height: 12rem; }
+}
