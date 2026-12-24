@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: var(--header-height); -webkit-text-size-adjust: 100%; }
+#root { padding-left: var(--rail-width); padding-bottom: var(--dock-height); }
+html { scroll-padding: var(--header-height) 0 var(--dock-height); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--color-page);

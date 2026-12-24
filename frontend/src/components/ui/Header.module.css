@@ -1,12 +1,14 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 .header {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 10;
-  height: var(--header-height);
+  height: var(--dock-height);
   background: var(--header-background);
   backdrop-filter: blur(16px) saturate(1.4);
-  border-bottom: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-line);
 }
 .row {
   display: grid;
@@ -38,7 +40,7 @@
 .tabs a::after {
   content: '';
   position: absolute;
-  inset: auto 0 -1px;
+  inset: -1px 0 auto;
   height: 3px;
   background: var(--color-action);
   transform: scaleX(0);
@@ -48,7 +50,7 @@
 .tabs a[aria-current]::after { transform: scaleX(1); }
 
 @media (max-width: 720px) {
-  .row { grid-template: 56px 48px / 1fr auto; }
+  .row { grid-template: 48px 44px / 1fr auto; }
   .partners { gap: var(--space-3); }
   .dell { height: 17px; }
   .intel { height: 20px; }
@@ -56,4 +58,19 @@
   .end { gap: var(--space-1); }
   .xeon { width: 36px; height: 36px; }
   .tabs { grid-area: 2 / 1 / 3 / 3; }
+}
+
+/* Wide screens: the top bar becomes a side bar. */
+@media (min-width: 1100px) {
+  .header { top: 0; right: auto; width: var(--rail-width); height: auto; border-top: 0; border-right: 1px solid var(--color-line); }
+  .row { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-6); padding: var(--space-5) var(--space-4); }
+  .partners { gap: var(--space-3); padding: 0 var(--space-2); }
+  .dell { height: 16px; }
+  .intel { height: 19px; }
+  .divider { height: 20px; }
+  .tabs { flex-direction: column; gap: var(--space-1); align-self: stretch; }
+  .tabs a { min-height: var(--target); padding: 0 var(--space-3); border-radius: var(--radius-control); }
+  .tabs a::after { display: none; }
+  .tabs a[aria-current] { background: var(--color-surface-tint); }
+  .end { justify-content: space-between; justify-self: stretch; margin-top: auto; padding: 0 var(--space-2); }
 }

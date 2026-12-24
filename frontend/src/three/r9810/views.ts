@@ -11,7 +11,7 @@ interface Shot {
 
 export const SHOTS: Record<ServerView, Shot> = {
   front: { from: [-0.42, 0.36, 1], target: [0, -3, 8], fit: [76, 37] },
-  open: { from: [-0.5, 1.15, 1], target: [5, 0, 2.5], fit: [90, 70] },
+  open: { from: [-0.5, 1.15, 1], target: [5, 0, 2.5], fit: [90, 86] },
   xeon: { from: [-0.3, 1.2, 0.8], target: [-5, 0, -1], fit: [46, 36] },
   gpu: { from: [-0.8, 1.2, 0.36], target: [9, 1, -21], fit: [50, 38] },
 }

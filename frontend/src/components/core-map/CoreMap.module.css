@@ -36,6 +36,7 @@
   background: var(--color-page);
   transition: border-color var(--time-calm), background var(--time-calm), color var(--time-calm);
 }
+.icon svg { width: var(--icon-node); height: var(--icon-node); }
 .name { position: absolute; top: 68px; padding: 0 var(--space-1); background: var(--color-page); font-size: var(--text-small); font-weight: var(--weight-medium); white-space: nowrap; }
 button.node { cursor: pointer; }
 button.node:focus-visible { outline: none; }

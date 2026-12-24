@@ -4,6 +4,7 @@ import { useSeen } from '../../hooks/useInView'
 import { Chapters } from '../../components/chapters/Chapters'
 import { CoreMap } from '../../components/core-map/CoreMap'
 import { Button } from '../../components/ui/Button'
+import { GLYPHS } from '../../components/ui/glyphs'
 import { Lazy3D } from '../../components/ui/Lazy3D'
 import { ChipTag, EvidenceTag, Section } from '../../components/ui/ui'
 import { AGENTS, HIDDEN_SLIDES, LAYERS, LOOP, NETWORK, type NodeId, SUT } from '../../content/deck'
@@ -17,11 +18,21 @@ export function How() {
   return (
     <main>
       <section className={styles.intro} data-chapter="The loop">
-        <h1>How one server heals a 5G core</h1>
-        <div className={styles.lead}>
-          <p>A fault goes in. Signals come out. Agents work out the cause and send one fix back.</p>
-          <EvidenceTag is="partly" />
+        <div>
+          <h1>How one server heals a 5G core</h1>
+          <div className={styles.lead}>
+            <p>A fault goes in. Signals come out. Agents work out the cause and send one fix back.</p>
+            <EvidenceTag is="partly" />
+          </div>
         </div>
+        <div className={styles.cycle}>
+          {/* The ring and its arrowheads, running clockwise: the last step feeds the first. */}
+          <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="34" />
+            {[45, 135, 225, 315].map((turn) => (
+              <path key={turn} d="M48.5 14 51.5 16 48.5 18" transform={`rotate(${turn} 50 50)`} />
+            ))}
+          </svg>
         <ol className={styles.loop}>
           {LOOP.map(({ title, text }) => (
             <li key={title}>
@@ -30,6 +41,7 @@ export function How() {
             </li>
           ))}
         </ol>
+        </div>
       </section>
       <Network />
       <DataFlow />
@@ -39,7 +51,7 @@ export function How() {
       <Layers />
       <CoreBudget />
       <System />
-      <Section id="beyond" title="The same loop fits other networks" lead="Collect, detect, diagnose, act, record and learn. Only the tools change from one domain or vendor to the next.">
+      <Section id="beyond" side title="The same loop fits other networks" lead="Collect, detect, diagnose, act, record and learn. Only the tools change from one domain or vendor to the next.">
         <ul className={styles.beyond}>
           <li><h3>Safe to act</h3>Tools that change things are limited by role, and only run when the Operations Manager assigns them.</li>
           <li><h3>Fits your process</h3>Each incident ends in a ticket, so existing IT service tools keep working.</li>
@@ -117,14 +129,14 @@ function Agents() {
           {AGENTS.map(({ name, role }, i) => (
             <li key={name}>
               <button type="button" aria-pressed={i === active} onClick={() => setActive(i)}>
-                <strong>{name}</strong>
+                <strong>{GLYPHS[name]}{name}</strong>
                 <span>{role}</span>
               </button>
             </li>
           ))}
         </ul>
         <div className={styles.toolbox} aria-live="polite">
-          <h3>{agent.name}</h3>
+          <h3 className={styles.toolTitle}>{GLYPHS[agent.name]}{agent.name}</h3>
           <p>Hands back: {agent.gives.charAt(0).toLowerCase() + agent.gives.slice(1)}.</p>
           <ul>
             {agent.tools.map(({ id, fixes, planned }) => (
@@ -139,11 +151,11 @@ function Agents() {
 
 function Layers() {
   return (
-    <Section id="layers" tint title="Everything on one PowerEdge R9810" lead="Seven layers share the server. Only the language model runs on the GPU. The rest stays on the processor.">
+    <Section id="layers" tint side title="Everything on one PowerEdge R9810" lead="Seven layers share the server. Only the language model runs on the GPU. The rest stays on the processor.">
       <ol className={styles.layers}>
         {LAYERS.map(({ name, parts, chip }) => (
           <li key={name} data-chip={chip}>
-            <strong>{name}</strong>
+            <strong>{GLYPHS[name]}{name}</strong>
             <span>{parts}</span>
             <ChipTag chip={chip} />
           </li>
@@ -156,7 +168,7 @@ function Layers() {
 
 function System() {
   return (
-    <Section id="system" tint title="The system under test" lead="The server as it is configured today. It is pre-production hardware, so these details can change before launch.">
+    <Section id="system" tint side title="The system under test" lead="The server as it is configured today. It is pre-production hardware, so these details can change before launch.">
       <dl className={styles.system}>
         {SUT.map(({ part, chip, detail }) => (
           <div key={part}>
@@ -173,7 +185,7 @@ function System() {
 function CoreBudget() {
   const [ref, seen] = useSeen<HTMLUListElement>('-15% 0px')
   return (
-    <Section id="cores" title="Where 192 cores go" lead="Each square is one Xeon 7 core. This is the starting split, set by one configuration value. It will be tuned once the cost of a site is measured." evidence="design">
+    <Section id="cores" side title="Where 192 cores go" lead="Each square is one Xeon 7 core. This is the starting split, set by one configuration value. It will be tuned once the cost of a site is measured." evidence="design">
       <ul ref={ref} className={styles.cores} data-live={seen || undefined}>
         {HIDDEN_SLIDES.coreBudget.map(({ cores, use }, row) => (
           <li key={use}>

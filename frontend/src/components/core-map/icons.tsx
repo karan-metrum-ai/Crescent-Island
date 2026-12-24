@@ -1,18 +1,23 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 import type { ReactNode } from 'react'
 import type { NodeId } from '../../content/deck'
+import { glyph } from '../ui/glyph'
 
-const icon = (children: ReactNode) => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-)
-
+/** One drawing per network function, each showing what the part does. Original line art. */
 export const ICONS: Record<NodeId, ReactNode> = {
-  phones: icon(<><rect x="7" y="2.5" width="10" height="19" rx="2.2" /><path d="M10.8 18.6h2.4" /></>),
-  tower: icon(<><path d="M12 9v0M8 21.5 12 9l4 12.5M9.4 17h5.2M10.7 13h2.6" /><path d="M8.6 11a4.6 4.6 0 0 1 0-6.4M15.4 11a4.6 4.6 0 0 0 0-6.4M5.8 13.4a8.4 8.4 0 0 1 0-11.2M18.2 13.4a8.4 8.4 0 0 0 0-11.2" /></>),
-  amf: icon(<><path d="M5.5 21.5v-17a1.5 1.5 0 0 1 1.5-1.5h10a1.5 1.5 0 0 1 1.5 1.5v17M3 21.5h18" /><path d="M15 12.2v1.2" /></>),
-  ausf: icon(<><path d="M12 2.8 19.5 5.6v6c0 4.6-3 8-7.5 9.6-4.5-1.6-7.5-5-7.5-9.6v-6z" /><path d="m8.8 12 2.3 2.3 4.2-4.6" /></>),
-  udm: icon(<><ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3" /></>),
-  smf: icon(<><circle cx="6" cy="12" r="2.8" /><circle cx="18" cy="6" r="2.8" /><circle cx="18" cy="18" r="2.8" /><path d="m8.5 10.8 7-3.5M8.5 13.2l7 3.5" /></>),
-  upf: icon(<><rect x="2.5" y="8" width="19" height="8.5" rx="2" /><path d="M6 12.2h.01M9.2 12.2h.01M14 12.2h4M6 19.5v-3M18 19.5v-3M12 8V4M9.8 6 12 3.8 14.2 6" /></>),
-  internet: icon(<><circle cx="12" cy="12" r="9.2" /><path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.8 5.7 3.8 9.2s-1.2 6.600-3.800 9.200c-2.600-2.600-3.800-5.700-3.800-9.200s1.200-6.600 3.800-9.200Z" /></>),
+  // Two handsets, one sending.
+  phones: glyph(<><rect x="3" y="7" width="8.5" height="14.5" rx="2" /><path d="M6.2 18.8h2.1M9 4.5V4a1.5 1.5 0 0 1 1.500-1.500h5A1.500 1.500 0 0 1 17 4v11a1.500 1.500 0 0 1-1.500 1.500h-1M19.500 6.500a4 4 0 0 1 0 5M21.800 4.800a7.200 7.200 0 0 1 0 8.400" /></>),
+  // A braced lattice mast with waves either side.
+  tower: glyph(<><path d="M8 22 12 8.5 16 22M9.200 18h5.600M10.400 14h3.200M9.200 18l4.400-4M14.800 18l-4.400-4" /><circle cx="12" cy="6.500" r="1.400" /><path d="M8.600 9.600a4.400 4.400 0 0 1 0-6.200M15.400 9.600a4.400 4.400 0 0 0 0-6.200M5.800 12a8 8 0 0 1 0-11M18.200 12a8 8 0 0 0 0-11" /></>),
+  // The front door: a way in, with an arrow coming through.
+  amf: glyph(<><path d="M11 3h7a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 18 21h-7" /><path d="M3 12h11M10.500 8 14.500 12l-4 4" /></>),
+  // A shield holding a key.
+  ausf: glyph(<><path d="M12 2.500 20 5.500v6c0 5-3.300 8.400-8 10-4.700-1.600-8-5-8-10v-6z" /><circle cx="10" cy="10.500" r="2.300" /><path d="m11.700 12.200 4 4M14 14.500l1.500-1.500" /></>),
+  // Stored records with a person on them.
+  udm: glyph(<><ellipse cx="10" cy="5" rx="7" ry="2.500" /><path d="M3 5v12c0 1.400 2.700 2.500 6.500 2.500M3 11c0 1.400 3 2.500 7 2.500M17 5v5" /><circle cx="17" cy="15" r="2.200" /><path d="M13 21.500a4 4 0 0 1 8 0" /></>),
+  // A session: traffic held both ways between two ends.
+  smf: glyph(<><circle cx="4.500" cy="12" r="2.300" /><circle cx="19.500" cy="12" r="2.300" /><path d="M6 8.500a8 8 0 0 1 12 0M18 4.800v3.700h-3.700M18 15.500a8 8 0 0 1-12 0M6 19.200v-3.700h3.700" /></>),
+  // A router: paths crossing on a box.
+  upf: glyph(<><rect x="2.500" y="13" width="19" height="8" rx="2" /><path d="M6 17h.010M9.500 17h.010M14 17h4M12 13V9M12 9 6.500 3.500M12 9l5.500-5.500M6.500 7V3.500H10M14 3.500h3.500V7" /></>),
+  internet: glyph(<><circle cx="12" cy="12" r="9.500" /><ellipse cx="12" cy="12" rx="4.200" ry="9.500" /><path d="M3 9h18M3 15h18" /></>),
 }

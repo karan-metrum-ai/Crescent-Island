@@ -9,7 +9,7 @@ export interface Layout {
 }
 export const WIDE: Layout = {
   size: [1000, 400],
-  at: { phones: [70, 325], tower: [250, 325], amf: [420, 50], ausf: [670, 50], udm: [925, 50], smf: [670, 188], upf: [670, 325], internet: [925, 325] },
+  at: { phones: [92, 325], tower: [250, 325], amf: [420, 50], ausf: [670, 50], udm: [908, 50], smf: [670, 188], upf: [670, 325], internet: [908, 325] },
 }
 export const TALL: Layout = {
   size: [350, 560],

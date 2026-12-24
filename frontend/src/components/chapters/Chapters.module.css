@@ -1,29 +1,17 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
-.rail { position: fixed; top: 50%; right: var(--space-3); z-index: 9; display: grid; transform: translateY(-50%); }
-.rail button { position: relative; display: grid; place-items: center; width: 24px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
-.rail button::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-round);
-  background: var(--color-line-strong);
-  transition: height var(--time-calm) var(--ease), background var(--time-quick);
+/* A numbered contents list inside the side bar. Narrower screens have no side bar, so no list. */
+.rail { display: none; }
+@media (min-width: 1100px) {
+  .rail { position: fixed; top: var(--rail-nav-top); bottom: var(--rail-nav-bottom); left: 0; z-index: 11; display: flex; flex-direction: column; width: var(--rail-width); padding: var(--space-4) var(--space-4) 0; overflow-y: auto; counter-reset: chapter; }
+  .rail button { display: grid; flex: none; grid-template-columns: var(--space-6) minmax(0, 1fr); align-items: baseline; padding: var(--space-2) var(--space-3); border: 0; border-left: 2px solid var(--color-line); background: none; color: var(--color-text-soft); font-size: var(--text-small); line-height: var(--leading-heading); text-align: left; cursor: pointer; transition: color var(--time-quick), border-color var(--time-quick); }
+  .rail button::before { counter-increment: chapter; content: counter(chapter, decimal-leading-zero); font-family: var(--font-mono); }
+  .rail button:hover { color: var(--color-action); }
+  .rail button[aria-current] { border-left-color: var(--color-action); color: var(--color-title); font-weight: var(--weight-strong); }
 }
-.rail button:hover::before { background: var(--color-action); }
-.rail button[aria-current]::before { height: 20px; background: var(--color-action); }
-.rail span {
-  position: absolute;
-  right: 28px;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-control);
-  background: var(--color-title);
-  color: var(--color-page);
-  font-size: var(--text-small);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--time-quick);
+
+/* A short screen: one line each, so every chapter stays in view. */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .rail { padding-top: 0; }
+  .rail button { padding-block: var(--space-1); }
+  .rail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-.rail button:hover span, .rail button:focus-visible span { opacity: 1; }
-/* Below this width the dots would sit on the content. */
-@media (max-width: 1360px) { .rail { display: none; } }

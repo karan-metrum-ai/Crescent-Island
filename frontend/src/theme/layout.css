@@ -24,14 +24,25 @@
   --page-gutter: clamp(20px, 4vw, 56px);
   /* Side padding that lines full-width bars up with the page column. */
   --page-side: max(var(--page-gutter), calc((100% - var(--page-width)) / 2));
-  /* The same edge for something inside a column, where 100% is not the page. */
-  --page-side-screen: max(var(--page-gutter), calc((100vw - var(--page-width)) / 2));
-  --header-height: 72px;
-  --screen: calc(100svh - var(--header-height));
+  --header-height: 0px;
+  /* The bar at the foot of narrower screens. Zero while the side bar is in use. */
+  --dock-height: 72px;
+  /* The side bar that holds the brand, pages and chapters. Zero while the top bar is in use. */
+  --rail-width: 0px;
+  --rail-nav-top: 208px;
+  --rail-nav-bottom: 96px;
+  --screen: calc(100svh - var(--header-height) - var(--dock-height));
   --target: 44px;
+  --icon-node: 34px;
+  --icon-large: 32px;
+  --icon-small: 20px;
 
   --text-display: clamp(2.5rem, 5.6vw, 5rem);
+  --text-poster: clamp(2.5rem, min(5.4vw, 9svh), 5.5rem);
+  --text-figure: clamp(2.75rem, 6vw, 5.5rem);
+  --side-head: 17rem;
   --text-title: clamp(1.9rem, 3.5vw, 3.1rem);
+  --text-side-title: 2rem;
   --text-heading: clamp(1.2rem, 1.7vw, 1.5rem);
   --text-number: 1.5rem;
   --text-lead: clamp(1.05rem, 1.35vw, 1.25rem);
@@ -51,9 +62,16 @@
   --time-calm: 520ms;
 }
 
+@media (min-width: 1100px) {
+  :root {
+    --dock-height: 0px;
+    --rail-width: 248px;
+  }
+}
+
 @media (max-width: 720px) {
   :root {
-    --header-height: 104px;
+    --dock-height: 92px;
     --gap-head: var(--space-6);
     --gap-block: var(--space-6);
   }

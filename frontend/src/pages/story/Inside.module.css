@@ -1,18 +1,31 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
-.inside { display: grid; column-gap: var(--space-5); grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); background: var(--color-surface-tint); }
-.stage { position: sticky; top: var(--header-height); height: var(--screen); mask-image: linear-gradient(90deg, #000 88%, transparent); }
-/* The right edge lines up with the page column in every other section. */
-.steps { margin-right: var(--page-side-screen); }
-.steps > li { display: grid; align-items: center; min-height: var(--screen); }
-.steps > li > div { display: grid; gap: var(--gap-text); opacity: 0.55; transition: opacity var(--time-calm); }
-.steps > li[data-active] > div { opacity: 1; }
-.steps p { color: var(--color-text-soft); font-size: var(--text-lead); }
-.steps ul { margin-top: var(--space-2); }
-.steps ul li { padding: var(--space-3) 0; border-top: 1px solid var(--color-line-strong); color: var(--color-title); }
+/* The pinned view and the scroll marks share one grid cell, so the view stays while the marks pass. */
+.inside { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--color-surface-tint); }
+.pin, .marks { grid-area: 1 / 1; }
+.pin { position: sticky; top: var(--header-height); display: grid; grid-template-rows: minmax(0, 1fr) auto; align-self: start; height: var(--screen); }
+.stage { min-height: 0; mask-image: linear-gradient(#000 92%, transparent); }
+.captions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-column); padding: 0 var(--page-side) var(--space-6); }
+.captions > div { display: grid; align-content: start; gap: var(--space-2); padding-top: var(--space-4); border-top: 3px solid var(--color-line-strong); color: var(--color-text-soft); opacity: 0.55; transition: opacity var(--time-calm), border-color var(--time-calm); }
+.captions > div[data-active] { border-top-color: var(--color-action); opacity: 1; }
+.title { color: var(--color-title); font-size: var(--text-heading); font-weight: var(--weight-medium); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
+.captions ul { font-size: var(--text-small); }
+.captions li { padding: var(--space-1) 0; color: var(--color-title); }
+/* The marks lie over the model, so they let the pointer through to it. Their words are read aloud, not seen:
+   clip those, not the mark, or the scroll observer would never see it. */
+.marks { pointer-events: none; }
+.marks > li { min-height: var(--screen); }
+.marks > li > * { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* One caption at a time where three will not fit. */
 @media (max-width: 860px) {
-  .inside { grid-template-columns: minmax(0, 1fr); }
-  .stage { z-index: 1; height: 44svh; background: var(--color-surface-tint); mask-image: linear-gradient(#000 88%, transparent); }
-  .steps { margin: 0 var(--page-gutter); }
-  .steps > li { min-height: 66svh; align-items: start; padding-top: var(--space-6); scroll-margin-top: 44svh; }
+  .captions { grid-template-columns: minmax(0, 1fr); padding: 0 var(--page-gutter) var(--space-5); }
+  .captions > div:not([data-active]) { display: none; }
+}
+
+/* A short screen: tighter words leave the model its room. */
+@media (max-height: 780px) {
+  .captions { padding-bottom: var(--space-3); }
+  .captions > div { gap: var(--space-1); padding-top: var(--space-2); font-size: var(--text-small); }
+  .title { font-size: var(--text-body); }
+  .captions li { padding: 0; }
 }

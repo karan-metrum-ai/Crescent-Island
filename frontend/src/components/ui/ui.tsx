@@ -12,16 +12,18 @@ export function ChipTag({ chip }: { chip: Chip }) {
   return <span className={styles.chip} data-chip={chip}>{HARDWARE[chip].short}</span>
 }
 
-export function Section({ id, title, lead, evidence, children, tint = false }: { id: string; title: string; lead?: ReactNode; evidence?: Evidence; children: ReactNode; tint?: boolean }) {
+export function Section({ id, title, lead, evidence, children, tint = false, side = false }: { id: string; title: string; lead?: ReactNode; evidence?: Evidence; children: ReactNode; tint?: boolean; side?: boolean }) {
   return (
-    <section id={id} data-chapter={title} data-tint={tint || undefined} className={styles.section} aria-labelledby={`${id}-title`}>
+    <section id={id} data-chapter={title} data-tint={tint || undefined} data-side={side || undefined} className={styles.section} aria-labelledby={`${id}-title`}>
       <div className={styles.inner}>
         <div className={styles.head}>
           <h2 id={`${id}-title`}>{title}</h2>
-          {lead && <p>{lead}</p>}
-          {evidence && <EvidenceTag is={evidence} />}
+          <div className={styles.aside}>
+            {lead && <p>{lead}</p>}
+            {evidence && <EvidenceTag is={evidence} />}
+          </div>
         </div>
-        {children}
+        <div className={styles.body}>{children}</div>
       </div>
     </section>
   )

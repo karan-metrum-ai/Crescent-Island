@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 import { lazy, useEffect, useRef, useState } from 'react'
 import { Lazy3D } from '../../components/ui/Lazy3D'
-import { useMedia } from '../../hooks/useMedia'
 import type { ServerView } from '../../three/r9810/views'
 import styles from './Inside.module.css'
 
@@ -28,36 +27,48 @@ const STEPS: { view: ServerView; title: string; text: string; does: string[] }[]
   },
 ]
 
+/**
+ * The model fills the screen with the three captions in a row beneath it. Scrolling moves a mark for
+ * each step past the pinned view, which picks the camera and gives presenters a stop per step.
+ */
 export function Inside() {
   const [active, setActive] = useState(0)
-  const steps = useRef<HTMLOListElement>(null)
-  const stacked = useMedia('(max-width: 860px)')
+  const marks = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
-    if (!steps.current) return
-    const items = [...steps.current.children]
+    if (!marks.current) return
+    const items = [...marks.current.children]
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(items.indexOf(entry.target))),
-      // The line a step must cross: mid-screen, or just under the model when it sits on top.
-      { rootMargin: stacked ? '-78% 0px -22% 0px' : '-55% 0px -45% 0px' },
+      { rootMargin: '-50% 0px -50% 0px' },
     )
     items.forEach((item) => observer.observe(item))
     return () => observer.disconnect()
-  }, [stacked])
+  }, [])
 
   return (
     <section className={styles.inside} aria-label="Inside the server">
-      <Lazy3D label={`Illustration of the open server. ${STEPS[active].title}.`} className={styles.stage}>
-        <ServerScene view={STEPS[active].view} />
-      </Lazy3D>
-      <ol ref={steps} className={styles.steps}>
-        {STEPS.map(({ title, text, does }, i) => (
-          <li key={title} data-chapter={title} data-active={i === active || undefined}>
-            <div>
-              <h2>{title}</h2>
+      <div className={styles.pin}>
+        <Lazy3D label={`Illustration of the open server. ${STEPS[active].title}.`} className={styles.stage}>
+          <ServerScene view={STEPS[active].view} />
+        </Lazy3D>
+        {/* A picture of the text below, which is what screen readers get. */}
+        <div className={styles.captions} aria-hidden="true">
+          {STEPS.map(({ title, text, does }, i) => (
+            <div key={title} data-active={i === active || undefined}>
+              <p className={styles.title}>{title}</p>
               <p>{text}</p>
               {does.length > 0 && <ul>{does.map((item) => <li key={item}>{item}</li>)}</ul>}
             </div>
+          ))}
+        </div>
+      </div>
+      <ol ref={marks} className={styles.marks}>
+        {STEPS.map(({ title, text, does }) => (
+          <li key={title} data-chapter={title}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+            {does.length > 0 && <ul>{does.map((item) => <li key={item}>{item}</li>)}</ul>}
           </li>
         ))}
       </ol>

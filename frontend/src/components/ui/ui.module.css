@@ -3,8 +3,18 @@
 .section { padding: var(--gap-section) 0; scroll-margin-top: calc(var(--space-7) - var(--gap-section)); }
 .section[data-tint] { background: var(--color-surface); }
 .inner { width: min(100% - 2 * var(--page-gutter), var(--page-width)); margin: 0 auto; }
-.head { display: grid; gap: var(--gap-text); max-width: 46rem; margin-bottom: var(--gap-head); }
-.head p { max-width: var(--measure); color: var(--color-text-soft); font-size: var(--text-lead); }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--gap-text) var(--gap-column); margin-bottom: var(--gap-head); padding-top: var(--space-5); border-top: 1px solid var(--color-line-strong); }
+.aside { display: grid; gap: var(--gap-text); }
+.aside p { max-width: var(--measure); color: var(--color-text-soft); font-size: var(--text-lead); }
+.body { min-width: 0; }
+@media (max-width: 860px) { .head { grid-template-columns: minmax(0, 1fr); } }
+/* The title holds a column of its own and stays while its content passes. */
+@media (min-width: 1280px) {
+  .section[data-side] .inner { display: grid; grid-template-columns: var(--side-head) minmax(0, 1fr); align-items: start; gap: var(--gap-column); }
+  .section[data-side] .head h2 { font-size: var(--text-side-title); }
+  .section[data-side] .head p { font-size: var(--text-body); }
+  .section[data-side] .head { position: sticky; top: var(--space-7); grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
+}
 
 .evidence {
   display: inline-flex;

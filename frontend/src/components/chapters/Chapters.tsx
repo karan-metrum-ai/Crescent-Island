@@ -12,8 +12,10 @@ const isTyping = (target: EventTarget | null) => target instanceof HTMLElement &
 
 /** Every place a presenter stops: the start of each chapter, then on through any that is taller than the screen. */
 function stopsOf(chapters: Chapter[]) {
-  const view = window.innerHeight
-  const page = (view - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) * 0.75
+  const root = getComputedStyle(document.documentElement)
+  // The part of the window that the bar at the foot does not cover.
+  const view = window.innerHeight - (parseFloat(root.scrollPaddingBottom) || 0)
+  const page = (view - (parseFloat(root.scrollPaddingTop) || 0)) * 0.75
   return chapters.flatMap(({ element }) => {
     const start = stopOf(element)
     const box = element.getBoundingClientRect()
@@ -26,7 +28,7 @@ function stopsOf(chapters: Chapter[]) {
 }
 
 /**
- * Dots down the right side, one per [data-chapter] on the page. The left and right arrow keys, or a
+ * A contents list in the side bar, one entry per [data-chapter] on the page. The left and right arrow keys, or a
  * presenter's clicker (Page Up and Page Down), step through the page without skipping anything.
  */
 export function Chapters() {
@@ -76,7 +78,7 @@ export function Chapters() {
   return (
     <nav className={styles.rail} aria-label="Chapters">
       {chapters.map(({ title, element }, i) => (
-        <button key={title} type="button" aria-current={i === active ? 'step' : undefined} onClick={() => goTo(element)}>
+        <button key={title} type="button" title={title} aria-current={i === active ? 'step' : undefined} onClick={() => goTo(element)}>
           <span>{title}</span>
         </button>
       ))}
