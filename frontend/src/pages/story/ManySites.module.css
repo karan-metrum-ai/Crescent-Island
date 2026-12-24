@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
-.proof { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-5) clamp(32px, 6vw, 88px); margin-top: var(--space-6); }
-.proof > p { color: var(--color-title); font-size: var(--text-heading); line-height: 1.4; letter-spacing: -0.015em; }
-.proof strong { font-weight: 600; }
-.proof div { display: flex; flex-wrap: wrap; align-content: start; gap: 10px; color: var(--color-text-soft); }
+.proof { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-5) var(--gap-column); margin-top: var(--gap-block); }
+.proof > p { color: var(--color-title); font-size: var(--text-heading); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); }
+.proof div { display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-3); color: var(--color-text-soft); }
 .proof div p { flex-basis: 100%; }
 @media (max-width: 720px) { .proof { grid-template-columns: 1fr; } }

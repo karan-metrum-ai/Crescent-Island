@@ -1,11 +1,14 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 /*
- * Dell theme in three layers. Components use layers 2 and 3 only.
- *   1. --dds-*    Dell Design System 2.0 palette (values published by Dell, June 2023)
- *   2. --color-*  what a colour is for
- *   3. --button-*, --header-* and so on: one component's choices
- * src/styles/theme.ts mirrors the few values that three.js needs.
+ * The Dell theme. This is the only file to edit, or to swap, for a different look.
+ *   1. --dds-*  Dell Design System 2.0 palette (values published by Dell, June 2023)
+ *   2. type, corners and buttons
+ *   3. roles, once for light and once for dark: --color-*, --iso-* and --scene-*
+ * Components never use a --dds-* value or a colour code directly. `pnpm lint` checks that.
  */
+@import '@fontsource-variable/inter';
+@import '@fontsource/intel-one-mono/latin-500.css';
+
 :root {
   --dds-blue-100: #d9f5fd;
   --dds-blue-200: #94dcf7;
@@ -54,41 +57,21 @@
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'Intel One Mono', ui-monospace, monospace;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
 
-  --text-display: clamp(2.5rem, 5.6vw, 5rem);
-  --text-title: clamp(1.9rem, 3.5vw, 3.1rem);
-  --text-heading: clamp(1.2rem, 1.7vw, 1.5rem);
-  --text-lead: clamp(1.05rem, 1.35vw, 1.25rem);
-  --text-body: 1rem;
-  --text-small: 0.875rem;
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 72px;
-  --space-section: clamp(80px, 10vw, 144px);
-  --page-width: 1280px;
-  --page-gutter: clamp(20px, 4vw, 56px);
-
-  --header-height: 72px;
-  --button-height: 48px;
-  --button-radius: var(--radius-control);
-
+  --radius-mark: 2px;
   --radius-control: 4px;
   --radius-surface: 12px;
   --radius-round: 999px;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --time-quick: 160ms;
-  --time-calm: 520ms;
+  --button-height: 48px;
+  --button-radius: var(--radius-control);
+  --button-weight: var(--weight-medium);
 }
 
-:root,
-[data-theme='dell-light'] {
+:root {
   color-scheme: light;
   --color-page: var(--dds-white);
   --color-surface: var(--dds-gray-100);
@@ -135,10 +118,21 @@
   --iso-xeon-side: #001b3a;
   --iso-xeon-face: #0d3a6b;
   --iso-xeon-line: #7f9dbd;
+  --iso-gpu-top: var(--dds-blue-300);
+  --iso-gpu-side: var(--dds-blue-600);
+  --iso-gpu-face: var(--dds-blue-500);
+  --iso-gpu-line: var(--dds-blue-800);
+
+  /* 3D scenes read these through src/theme/scene.ts. */
+  --scene-accent: var(--dds-blue-400);
+  --scene-rim: var(--dds-blue-200);
+  --scene-rim-strength: 0;
+  --scene-room-light: 1;
+  --scene-shadow: 0.62;
 }
 
-/* Night shift: Dell's slate ramp from its dark palette. Blue stays the only accent. */
-[data-theme='dell-dark'] {
+/* Dell's slate ramp, from its dark palette. Blue stays the only accent. */
+:root[data-theme='dark'] {
   color-scheme: dark;
   --color-page: var(--dds-slate-800);
   --color-surface: #18232f;
@@ -184,8 +178,15 @@
   --iso-xeon-side: var(--dds-slate-400);
   --iso-xeon-face: var(--dds-slate-300);
   --iso-xeon-line: var(--dds-slate-500);
-}
+  --iso-gpu-top: var(--dds-blue-300);
+  --iso-gpu-side: var(--dds-blue-600);
+  --iso-gpu-face: var(--dds-blue-500);
+  --iso-gpu-line: var(--dds-blue-800);
 
-@media (max-width: 720px) {
-  :root { --header-height: 104px; }
+  /* 3D scenes read these through src/theme/scene.ts. */
+  --scene-accent: var(--dds-blue-400);
+  --scene-rim: var(--dds-blue-200);
+  --scene-rim-strength: 0.7;
+  --scene-room-light: 0.62;
+  --scene-shadow: 1;
 }

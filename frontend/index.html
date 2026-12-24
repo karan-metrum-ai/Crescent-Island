@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Copyright (c) 2026 Metrum AI. All rights reserved. -->
-<html lang="en" data-theme="dell-light">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="data:," />
@@ -10,10 +10,11 @@
       (function () {
         var saved = null
         try { saved = localStorage.getItem('theme') } catch (e) {}
-        var dark = saved ? saved === 'dell-dark' : matchMedia('(prefers-color-scheme: dark)').matches
-        document.documentElement.dataset.theme = dark ? 'dell-dark' : 'dell-light'
+        var dark = saved ? /dark/.test(saved) : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
       })()
     </script>
+    <meta name="theme-color" content="" />
     <title>Self-healing 5G core on Dell PowerEdge R9810</title>
   </head>
   <body>

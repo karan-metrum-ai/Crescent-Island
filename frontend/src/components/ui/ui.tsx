@@ -12,13 +12,14 @@ export function ChipTag({ chip }: { chip: Chip }) {
   return <span className={styles.chip} data-chip={chip}>{HARDWARE[chip].short}</span>
 }
 
-export function Section({ id, title, lead, children, tint = false }: { id: string; title: string; lead?: ReactNode; children: ReactNode; tint?: boolean }) {
+export function Section({ id, title, lead, evidence, children, tint = false }: { id: string; title: string; lead?: ReactNode; evidence?: Evidence; children: ReactNode; tint?: boolean }) {
   return (
     <section id={id} data-chapter={title} data-tint={tint || undefined} className={styles.section} aria-labelledby={`${id}-title`}>
       <div className={styles.inner}>
         <div className={styles.head}>
           <h2 id={`${id}-title`}>{title}</h2>
           {lead && <p>{lead}</p>}
+          {evidence && <EvidenceTag is={evidence} />}
         </div>
         {children}
       </div>
@@ -31,7 +32,7 @@ export function Footer() {
     <footer className={styles.footer}>
       <p>
         Results marked as measured are from one site on 21 December 2026, running Qwen4-35B-A3B-FP8 on vLLM XPU with a 60% GPU-memory cap. Everything else describes the target design.
-        The server drawing is illustrative.
+        The server drawings are illustrations based on Dell’s closest published PowerEdge models, with the air shroud left off so the processor shows.
       </p>
       <p>© 2026 Metrum AI. All rights reserved. Dell, Dell Technologies and PowerEdge are trademarks of Dell Inc. or its subsidiaries. Intel, the Intel logo and Xeon are trademarks of Intel Corporation or its subsidiaries.</p>
     </footer>

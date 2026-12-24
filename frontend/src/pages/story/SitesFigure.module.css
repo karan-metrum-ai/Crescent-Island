@@ -19,9 +19,9 @@
 }
 /* The chips keep the tones of their own colour in both themes. */
 .theme .xeon { --anatomy-top: var(--iso-xeon-top); --anatomy-shade-0: var(--iso-xeon-side); --anatomy-shade-1: var(--iso-xeon-side); --anatomy-shade-2: var(--iso-xeon-face); --anatomy-shade-3: var(--iso-xeon-face); }
-.theme .gpu { --anatomy-top: var(--dds-blue-300); --anatomy-shade-0: var(--dds-blue-600); --anatomy-shade-1: var(--dds-blue-500); --anatomy-shade-2: var(--dds-blue-500); --anatomy-shade-3: var(--dds-blue-400); }
+.theme .gpu { --anatomy-top: var(--iso-gpu-top); --anatomy-shade-0: var(--iso-gpu-side); --anatomy-shade-1: var(--iso-gpu-side); --anatomy-shade-2: var(--iso-gpu-face); --anatomy-shade-3: var(--iso-gpu-face); }
 .theme .xeonLine { stroke: var(--iso-xeon-line); }
-.theme .gpuLine { stroke: var(--dds-blue-800); stroke-opacity: 0.55; }
+.theme .gpuLine { stroke: var(--iso-gpu-line); stroke-opacity: 0.55; }
 
 .site { --state: var(--color-good-mark); }
 .theme .signal { stroke: var(--state); stroke-width: 2.5; }
@@ -45,9 +45,15 @@
   66%, 100% { opacity: 0; stroke-dashoffset: -260.1; }
 }
 
-.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; color: var(--color-text-soft); font-size: var(--text-small); }
-.keys span { display: inline-flex; align-items: center; gap: 8px; }
-.keys span::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: var(--color-fault-mark); }
+/* Without motion, show how it ends: every site healthy. */
+@media (prefers-reduced-motion: reduce) {
+  .site[data-site='0'], .site[data-site='2'] { --state: var(--color-good-mark); }
+  .site[data-site='0'] .pulse, .site[data-site='2'] .pulse { opacity: 0; }
+}
+
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-5); color: var(--color-text-soft); font-size: var(--text-small); }
+.keys span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.keys span::before { content: ''; width: 14px; height: 4px; border-radius: var(--radius-mark); background: var(--color-fault-mark); }
 .keys [data-key='work']::before { background: var(--color-action); }
 .keys [data-key='good']::before { background: var(--color-good-mark); }
 .keys [data-key='gpu']::before { width: 10px; height: 10px; background: var(--color-gpu); }

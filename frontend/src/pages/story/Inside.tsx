@@ -11,20 +11,20 @@ const STEPS: { view: ServerView; title: string; text: string; does: string[] }[]
   {
     view: 'open',
     title: 'The network and its repair crew share one server',
-    text: 'The 5G sites, their signals and the AI that watches them all run inside one PowerEdge R9810.',
+    text: 'The design puts the 5G sites, their signals and the AI that watches them inside one PowerEdge R9810. The first run used one site.',
     does: [],
   },
   {
     view: 'xeon',
     title: 'Intel Xeon 7 runs the network',
-    text: '192 cores carry everything except the language model.',
+    text: 'Its 192 cores carry everything except the language model.',
     does: ['A full 5G core for each site', 'Logs, metrics and past incidents', 'Knowledge search, sped up by Intel AMX', 'The agents and the tools they use'],
   },
   {
     view: 'gpu',
     title: 'Intel Crescent Island does the thinking',
     text: 'Every question the agents ask goes to one card with 160 GB of memory.',
-    does: ['Reads the symptoms and suggests a cause', 'Weighs the evidence from each check', 'Answers all agents and all sites in one batch'],
+    does: ['Reads the symptoms and suggests a cause', 'Weighs the evidence from each check', 'Serves many agents and sites together, in one batch'],
   },
 ]
 
