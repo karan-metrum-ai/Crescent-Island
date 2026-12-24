@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button'
 import { GLYPHS } from '../../components/ui/glyphs'
 import { Lazy3D } from '../../components/ui/Lazy3D'
 import { ChipTag, EvidenceTag, Section } from '../../components/ui/ui'
+import { CARD_PARTS } from '../../three/crescent-island/labels'
 import { AGENTS, HIDDEN_SLIDES, LAYERS, LOOP, NETWORK, type NodeId, SUT } from '../../content/deck'
 import { DataFlow } from './DataFlow'
 import { IncidentFilm } from './IncidentFilm'
@@ -90,6 +91,11 @@ function Reasoning() {
         <Lazy3D label="3D model of the Intel GPU D270 card. Drag to turn it." className={styles.cardStage}>
           <CrescentIslandScene open={open} />
         </Lazy3D>
+        {open && (
+          <ol className={styles.parts}>
+            {Object.values(CARD_PARTS).map(({ n, name }) => <li key={n}><b>{n}</b> {name}</li>)}
+          </ol>
+        )}
         <div>
           <dl className={styles.facts}>
             <div><dt>LPDDR5X memory</dt><dd>160 GB</dd></div>

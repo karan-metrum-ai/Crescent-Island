@@ -10,7 +10,7 @@ import { CrescentIslandCard } from './CrescentIslandCard'
 const FOV = 26
 // Width and height, in centimetres, that must stay visible.
 const CLOSED_VIEW = [38, 24] as const
-const OPEN_VIEW = [54, 30] as const
+const OPEN_VIEW = [56, 38] as const
 
 /** Keeps the whole card in frame at any aspect ratio, without fighting the viewer's rotation. */
 function Framing({ open, still }: { open: boolean; still: boolean }) {

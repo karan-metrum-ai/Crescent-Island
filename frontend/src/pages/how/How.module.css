@@ -21,6 +21,10 @@
 
 .card { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; gap: var(--gap-column); }
 .cardStage { height: clamp(300px, 46vw, 540px); }
+/* The names behind the numbers, for screens too narrow to print them on the model. */
+.parts { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); color: var(--color-text-soft); font-size: var(--text-small); }
+.parts b { color: var(--color-title); }
+@media (max-width: 720px) { .parts { display: grid; } }
 .facts { display: grid; margin-bottom: var(--space-5); }
 .facts div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: var(--space-4); padding: var(--row-pad) 0; border-top: 1px solid var(--color-line-strong); }
 .facts div:first-child { border: 0; }

@@ -1,0 +1,21 @@
+/* Copyright (c) 2026 Metrum AI. All rights reserved. */
+/* The zero-size box sits on the part. The line and the name hang off it, above or below. */
+.label { --line: var(--rise); position: relative; animation: arrive var(--time-calm) var(--ease) var(--time-calm) backwards; }
+.label::before { content: ''; position: absolute; bottom: 0; left: 0; width: 1px; height: var(--line); background: var(--color-action); }
+.label::after { content: ''; position: absolute; top: -3px; left: -3px; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--color-action); }
+.tag { position: absolute; bottom: var(--line); left: 0; display: grid; translate: -50% 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-page); color: var(--color-text-soft); font-size: var(--text-small); line-height: var(--leading-heading); white-space: nowrap; }
+.tag strong { color: var(--color-title); }
+.label[data-below]::before { top: 0; bottom: auto; }
+.label[data-below] .tag { top: var(--line); bottom: auto; }
+@keyframes arrive { from { opacity: 0; } }
+.label[data-side='left'] .tag { translate: -100% 0; }
+.label[data-side='right'] .tag { translate: 0 0; }
+.tag b { display: none; }
+/* A narrow screen has room for numbers only: the list under the model names them. */
+@media (max-width: 720px) {
+  /* Shorter lines keep the numbers inside the smaller picture. */
+  .label { --line: calc(var(--rise) * 0.5); }
+  .tag, .label[data-side] .tag { display: block; translate: -50% 0; padding: 0 var(--space-2); }
+  .tag b { display: inline; color: var(--color-title); }
+  .tag strong, .tag span { display: none; }
+}

@@ -35,15 +35,26 @@ export function Inside() {
   const [active, setActive] = useState(0)
   const marks = useRef<HTMLOListElement>(null)
 
+  // Each step holds the pinned view for the same stretch of scrolling, the last one included, so the
+  // walkthrough is complete before the page moves on. The line over its caption fills as that stretch passes.
   useEffect(() => {
-    if (!marks.current) return
-    const items = [...marks.current.children]
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(items.indexOf(entry.target))),
-      { rootMargin: '-50% 0px -50% 0px' },
-    )
-    items.forEach((item) => observer.observe(item))
-    return () => observer.disconnect()
+    const list = marks.current
+    if (!list) return
+    const update = () => {
+      const items = [...list.children] as HTMLElement[]
+      const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const now = Math.max(0, items.findLastIndex((item) => item.getBoundingClientRect().top <= line + 2))
+      const box = items[now].getBoundingClientRect()
+      setActive(now)
+      list.parentElement?.style.setProperty('--done', String(Math.min(1, Math.max(0, (line - box.top) / box.height))))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
   }, [])
 
   return (

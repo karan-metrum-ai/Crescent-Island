@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Metrum AI. All rights reserved. */
 /* The first screen: headline across the top, server in the middle, the four faults along the foot. */
 .hero { display: grid; grid-template-rows: auto minmax(260px, 1fr) auto; min-height: var(--screen); }
-.masthead { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; gap: var(--gap-column); padding: var(--space-6) var(--page-side) 0; }
+.masthead { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; gap: var(--gap-column); padding: var(--space-8) var(--page-side) 0; }
 .masthead h1 { font-size: var(--text-poster); }
 .intro { display: grid; justify-items: start; gap: var(--space-4); color: var(--color-text-soft); }
 .heroStage { min-height: 0; mask-image: linear-gradient(#000 82%, transparent); }
@@ -9,13 +9,14 @@
 .board h2 { margin-bottom: var(--space-3); font-size: var(--text-body); font-weight: var(--weight-strong); letter-spacing: 0; }
 .faults { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--color-line-strong); }
 .faults li + li { border-left: 1px solid var(--color-line); }
-.faults button { display: grid; align-content: start; gap: var(--space-2); width: 100%; height: 100%; padding: var(--space-4); border: 0; border-top: 3px solid transparent; background: none; text-align: left; cursor: pointer; transition: background var(--time-quick), border-color var(--time-quick); }
+.faults button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: var(--space-1) var(--space-3); width: 100%; height: 100%; padding: var(--space-3); border: 0; border-top: 3px solid transparent; background: none; text-align: left; cursor: pointer; transition: background var(--time-quick), border-color var(--time-quick); }
 .faults button:hover, .faults button:focus-visible { border-top-color: var(--color-fault-mark); background: var(--color-fault-soft); }
 .faultIcon { color: var(--color-action); }
-.faultIcon svg { width: var(--icon-large); height: var(--icon-large); }
+.faultIcon { display: flex; }
+.faultIcon svg { width: var(--icon-small); height: var(--icon-small); }
 .faults button:hover .faultIcon, .faults button:focus-visible .faultIcon { color: var(--color-fault); }
-.faultTitle { color: var(--color-title); font-size: var(--text-heading); font-weight: var(--weight-medium); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
-.faultText { color: var(--color-text-soft); font-size: var(--text-small); }
+.faultTitle { color: var(--color-title); font-size: var(--text-body); font-weight: var(--weight-strong); line-height: var(--leading-heading); }
+.faultText { grid-column: 1 / -1; color: var(--color-text-soft); font-size: var(--text-small); }
 
 .today { margin-bottom: var(--gap-block); }
 .today li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-6); padding: var(--space-5) 0; border-bottom: 1px solid var(--color-line); color: var(--color-text-soft); }
@@ -36,6 +37,7 @@
 }
 /* A short screen keeps the four choices and drops their explanations. */
 @media (max-height: 780px) and (min-width: 721px) {
-  .faultText, .faultIcon { display: none; }
+  .faultText { display: none; }
+  .masthead { padding-top: var(--space-6); }
   .board { padding-bottom: var(--space-3); }
 }
